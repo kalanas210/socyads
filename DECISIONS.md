@@ -110,6 +110,14 @@ rationale. Newest decisions appended at the bottom of each section.
 - **D-055 — Seller payouts are modeled, not executed.** Escrow release credits the seller via the
   money ledger + `SellerProfile.totalEarnings`; an optional `PaymentProvider.payout` models the
   cash-out. Real payouts require each gateway's payout API or manual processing (documented).
+- **D-057 — Local SVG placeholder images, not a remote service.** Demo covers are 8 local
+  gradient SVGs in `public/img/covers/` (assigned deterministically); avatars render as styled
+  initials (`AvatarFallback`). `images.unoptimized = true` so images serve instantly with no
+  external dependency or optimizer round-trip. Production should swap in a real image source +
+  re-enable optimization. (Replaced the earlier picsum/dicebear URLs, which were flaky.)
+- **D-058 — `/how-it-works` + `/pricing` are real marketing pages.** They were linked from the
+  header/footer/landing from the start; added as full pages (with `#trust`/`#support` anchors and
+  config-driven pricing) so no navigation 404s.
 - **D-056 — `strict: true` without `noUncheckedIndexedAccess`.** Meets the spec's "strict TS"
   bar (null-safety, no implicit any) while avoiding the high-churn `arr[0]!` noise across a large
   codebase; array access is written defensively where it matters.
