@@ -15,6 +15,7 @@ import {
   Settings,
   ShieldCheck,
   Compass,
+  Wand2,
   type LucideIcon,
 } from 'lucide-react';
 import { Role } from '@prisma/client';
@@ -38,6 +39,7 @@ function sectionsFor(role: Role): NavSection[] {
     { href: '/meetings', label: 'Meetings', icon: Video },
   ];
   const growth: NavItem[] = [
+    { href: '/ai-tools', label: 'AI tools', icon: Wand2 },
     { href: '/points', label: 'Points', icon: Coins },
     { href: '/referrals', label: 'Referrals', icon: Gift },
   ];

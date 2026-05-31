@@ -5,7 +5,9 @@
  * other writes.
  */
 import { db } from '@/lib/db';
+import { env } from '@/lib/env';
 import { applyPoints } from '@/lib/domain/points';
+import { centsForPoints } from '@/lib/money';
 import { errors } from '@/server/errors';
 import { PointsReason, type Prisma } from '@prisma/client';
 
@@ -40,4 +42,29 @@ export async function spendPoints(
   opts?: { refId?: string; memo?: string },
 ): Promise<number> {
   return grantPoints(client, userId, -Math.abs(cost), reason, opts);
+}
+
+export async function getPointsData(userId: string) {
+  const [user, ledger] = await Promise.all([
+    db.user.findUnique({ where: { id: userId }, select: { pointsBalance: true } }),
+    db.pointsLedger.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 60 }),
+  ]);
+  return { balance: user?.pointsBalance ?? 0, ledger };
+}
+
+/** Dev points checkout URL (mock gateway). Production wires a verified webhook. */
+export function pointsPurchaseCheckoutUrl(points: number): string {
+  const amount = centsForPoints(points, env.POINTS_PER_USD);
+  const url = new URL('/checkout/mock', env.APP_URL);
+  url.searchParams.set('purpose', 'points');
+  url.searchParams.set('points', String(points));
+  url.searchParams.set('amount', String(amount));
+  url.searchParams.set('currency', env.DEFAULT_CURRENCY);
+  url.searchParams.set('returnUrl', '/points');
+  return url.toString();
+}
+
+export async function confirmPointsPurchase(userId: string, points: number): Promise<number> {
+  if (points <= 0 || points > 1_000_000) throw errors.badRequest('Invalid points amount');
+  return grantPoints(db, userId, points, PointsReason.PURCHASE, { memo: `Bought ${points} points` });
 }

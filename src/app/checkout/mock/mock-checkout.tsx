@@ -23,6 +23,13 @@ export function MockCheckout() {
   async function confirm(outcome: 'paid' | 'failed') {
     setBusy(outcome);
     try {
+      if (purpose === 'points') {
+        if (outcome === 'paid') {
+          await postJson('/api/points/confirm', { points: Number(params.get('points') ?? '0') });
+        }
+        window.location.href = '/points';
+        return;
+      }
       await postJson('/api/payments/mock/confirm', { orderId, outcome });
       window.location.href = outcome === 'paid' ? returnUrl : `/orders/${orderId}`;
     } catch (err) {

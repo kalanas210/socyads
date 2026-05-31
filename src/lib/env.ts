@@ -130,7 +130,10 @@ function load(): Env {
   }
   const env = parsed.data;
 
-  if (env.NODE_ENV === 'production') {
+  // Enforce strong secrets at production *runtime* only — `next build` sets
+  // NODE_ENV=production but shouldn't require real secrets to compile.
+  const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
+  if (env.NODE_ENV === 'production' && !isBuildPhase) {
     const required: Array<[keyof Env, string]> = [
       ['JWT_ACCESS_SECRET', 'a strong access-token secret'],
       ['JWT_REFRESH_SECRET', 'a strong refresh-token secret'],

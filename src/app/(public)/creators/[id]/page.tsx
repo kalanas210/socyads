@@ -1,16 +1,13 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
-import { MapPin, Calendar, Star, CheckCircle2, ShoppingBag } from 'lucide-react';
+import { MapPin, Calendar, Star } from 'lucide-react';
 import { getCreatorById } from '@/lib/services/gig-service';
 import { GigCard } from '@/components/gig/gig-card';
 import { SocialAccounts } from '@/components/verification/social-accounts';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { Rating } from '@/components/ui/rating';
-import { formatMoney } from '@/lib/money';
 import { initials } from '@/lib/utils';
 
 export async function generateMetadata({

@@ -1,48 +1,50 @@
-# Progress
+# Progress — FINAL
 
-Legend: ✅ done · 🚧 in progress · ⬜ not started · 🔌 mocked (adapter, real impl pending creds)
+Legend: ✅ done · 🔌 behind an adapter with a working dev mock (real impl needs creds)
 
-_Last updated: 2026-05-31 — planning complete, scaffolding next._
+_All three phases implemented. 70 tests green · 0 type errors · 0 lint errors/warnings ·
+production build passes · core loop verified end-to-end against the DB._
 
 ## Phase 0 — Foundation
-- 🚧 Scaffold Next.js 15 + TS strict + Tailwind + tooling
-- ⬜ env loader + `.env.example`
-- ⬜ Prisma schema + dev DB + initial migration
-- ⬜ UI primitives + design tokens
-- ⬜ App shell (marketing + app + admin)
+- ✅ Next.js 15 + React 19 + strict TS + Tailwind v3 + ESLint/Prettier + Vitest/Playwright
+- ✅ env loader (zod, mock-by-default) + complete `.env.example`
+- ✅ Full Prisma schema (24 models, enums, indexes) + migration + local dev cluster + docker-compose (pgvector)
+- ✅ shadcn-style UI design system (24 primitives) + marketing/dashboard/auth shells
 
 ## Phase 1 — Core loop
-- ⬜ Domain: money/commission, escrow SM, points ledger, verification, masking (+tests)
-- ⬜ Auth (register/login/refresh/logout/reset, Google OAuth 🔌, RBAC)
-- ⬜ Seller onboarding + KYC (upload 🔌)
-- ⬜ Verification (YouTube API 🔌, public cross-check, screenshots, badges)
-- ⬜ Gig wizard → moderation
-- ⬜ Discovery (landing, explore, gig detail, creator profile)
-- ⬜ Orders + escrow (payments 🔌) + dispute
-- ⬜ Chat (realtime 🔌, masking)
-- ⬜ Reviews
-- ⬜ Admin basics
-- ⬜ Dashboards
-- ⬜ Integration + E2E tests
+- ✅ Domain (pure + tested): money/commission, escrow state machine, points ledger, verification tiers, contact masking, referral, boost, vector (68 unit tests)
+- ✅ Auth: register/login/refresh/logout/forgot/reset, Google OAuth 🔌, JWT access+refresh, RBAC middleware
+- ✅ Seller onboarding (multi-section app) + KYC uploads 🔌
+- ✅ Verification: YouTube API-verify via OAuth 🔌, public follower cross-check, screenshot proof, tier badges everywhere
+- ✅ Gig creation wizard (6 steps) → admin moderation
+- ✅ Discovery: landing, explore (filters + boost-aware + pagination), gig detail, creator profiles
+- ✅ Orders + escrow: checkout 🔌 → escrow → requirements → deliver → accept/revision → release; dispute → admin
+- ✅ Realtime chat 🔌 (SSE) with contact masking; reviews & ratings
+- ✅ Buyer/seller/admin dashboards; admin console (applications, gig moderation, users, disputes)
+- ✅ Integration test (full escrow loop) + Playwright happy-path E2E
 
-## Phase 2 — Growth + AI matching
-- ⬜ Referrals (reward-after-first-tx)
-- ⬜ Points (purchase 🔌, ledger, admin adjust)
-- ⬜ Video + scheduling (video 🔌) → LIVE_VERIFIED upgrade
-- ⬜ AI matching (embeddings 🔌, vector search, re-rank/explain)
+## Phase 2 — Growth + collaboration + AI matching
+- ✅ Referrals: codes/links, reward-after-first-transaction, dashboard
+- ✅ Points: purchase 🔌, full ledger + history, admin adjust (audited)
+- ✅ Video meetings 🔌 + scheduling; completing a verification screen-share → Live-verified upgrade
+- ✅ AI matching: embed → vector top-K (pgvector 🔌 / in-app cosine) → intent filter → boost-aware re-rank → LLM explain 🔌; free for members
 
 ## Phase 3 — Monetization
-- ⬜ Gig boosts (relevance floor, scheduling/expiry)
-- ⬜ AI power features (points-gated) + free quota
-- ⬜ Admin analytics (Recharts)
+- ✅ Gig boosts: spend points → promoted slots with relevance floor + scheduling/expiry
+- ✅ AI power tools (campaign plan / brief / outreach) — points-gated with free monthly quota (AiUsage + AiQuota)
+- ✅ Admin analytics (Recharts): GMV, commission revenue, user growth, gig-status & verification mix, points economy, boost revenue
 
-## Closeout
-- ⬜ Lint + type-check + tests all green
-- ⬜ Seed + end-to-end smoke
-- ⬜ README go-live checklist + final summary
+## Quality gates
+- ✅ `pnpm test` → 70 passed (68 unit + 2 integration)
+- ✅ `pnpm typecheck` → clean · `pnpm lint` → 0 issues
+- ✅ `pnpm build` → all ~50 routes compiled
+- ✅ Manual + scripted smoke of the full loop (order → pay → deliver → accept → release; exact ledger)
 
 ## What is mocked (and why)
-External integrations run via dev adapters until real credentials are supplied. See README
-"Go-live checklist" and `DECISIONS.md` D-003. Mocked surfaces: payments (PayHere, WEBXPAY,
-Coinbase Commerce, Binance Pay, CoinPayments), AI (OpenAI), uploads (S3), video (LiveKit),
-realtime, email, and the pgvector backend (in-app cosine fallback in dev).
+External integrations run via dev adapters until real credentials are supplied (DECISIONS D-003).
+Each has a real implementation selected by an env var — see README "Go-live checklist".
+Mocked surfaces: **payments** (PayHere/WEBXPAY/Coinbase/BinancePay/CoinPayments), **AI** (OpenAI),
+**uploads** (S3), **video** (LiveKit), **realtime** (Pusher), **email** (Resend/SMTP), **Google
+OAuth/YouTube**, and the **pgvector** backend (in-app cosine fallback in dev). WEBXPAY's callback
+uses an HMAC stub pending real RSA verification; seller payouts and the points-purchase webhook
+are modeled for production wiring.

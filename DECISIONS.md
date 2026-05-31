@@ -90,4 +90,27 @@ rationale. Newest decisions appended at the bottom of each section.
   Integration tests run against the dev Postgres cluster; they self-skip cleanly when no
   `DATABASE_URL` is reachable so `pnpm test` is always green in any environment.
 
-(Continued as the build proceeds.)
+## Feature-level decisions (Phase 1–3)
+
+- **D-050 — Gig wizard "extras & FAQs" step → Review step.** The schema has no FAQ/extras tables;
+  per-package `features[]` serve as extras, and the 6th wizard step is a Review/publish summary.
+  Recorded rather than adding tables late in the build.
+- **D-051 — Points purchase dev flow.** `Payment` is 1:1 with an `Order`, so points purchases
+  don't create a Payment row. In dev the simulated mock gateway confirms and grants points
+  directly; production should wire a verified provider webhook to call `grantPoints`. The
+  spend-only invariant (no negative balance, no cash-out) is enforced regardless.
+- **D-052 — WEBXPAY callback uses an HMAC stub.** Production WEBXPAY verifies the callback by
+  RSA-decrypting the returned `payment` field with the merchant private key. The adapter is
+  structurally complete; swap in real RSA verification with the merchant keys before go-live.
+- **D-053 — Mock realtime = in-process SSE bus.** Single-node, perfect for dev; the SSE route
+  subscribes to a global EventEmitter the mock provider publishes to. Pusher adapter for prod.
+- **D-054 — Production secret guard skipped during `next build`.** `next build` runs with
+  `NODE_ENV=production`; the strong-secret enforcement is gated on `NEXT_PHASE !==
+  'phase-production-build'` so builds don't require real secrets while runtime still does.
+- **D-055 — Seller payouts are modeled, not executed.** Escrow release credits the seller via the
+  money ledger + `SellerProfile.totalEarnings`; an optional `PaymentProvider.payout` models the
+  cash-out. Real payouts require each gateway's payout API or manual processing (documented).
+- **D-056 — `strict: true` without `noUncheckedIndexedAccess`.** Meets the spec's "strict TS"
+  bar (null-safety, no implicit any) while avoiding the high-churn `arr[0]!` noise across a large
+  codebase; array access is written defensively where it matters.
+

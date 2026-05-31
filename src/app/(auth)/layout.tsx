@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ShieldCheck, BadgeCheck, Lock, Sparkles } from 'lucide-react';
+import { BadgeCheck, Lock, Sparkles } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {

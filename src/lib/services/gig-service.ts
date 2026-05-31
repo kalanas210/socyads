@@ -255,3 +255,41 @@ export async function indexGigEmbedding(gigId: string): Promise<void> {
   const [vector] = await getAiProvider().embed([content]);
   if (vector) await getVectorStore().upsert(gigId, vector, env.AI_PROVIDER, content);
 }
+
+export async function listSellerGigs(sellerId: string) {
+  return db.gig.findMany({
+    where: { sellerId },
+    orderBy: { createdAt: 'desc' },
+    include: {
+      packages: { select: { priceCents: true } },
+      _count: { select: { orders: true } },
+    },
+  });
+}
+
+export async function setGigStatus(
+  sellerId: string,
+  gigId: string,
+  action: 'SUBMIT' | 'PAUSE' | 'RESUME',
+) {
+  const gig = await db.gig.findUnique({ where: { id: gigId }, select: { sellerId: true, status: true } });
+  if (!gig) throw errors.notFound('Gig not found');
+  if (gig.sellerId !== sellerId) throw errors.forbidden('This is not your gig');
+
+  const next: Record<typeof action, GigStatus> = {
+    SUBMIT: GigStatus.PENDING,
+    PAUSE: GigStatus.PAUSED,
+    RESUME: GigStatus.ACTIVE,
+  };
+  // Guard sensible transitions.
+  if (action === 'SUBMIT' && gig.status !== GigStatus.DRAFT && gig.status !== GigStatus.DENIED) {
+    throw errors.badRequest('Only draft or denied gigs can be submitted');
+  }
+  if (action === 'PAUSE' && gig.status !== GigStatus.ACTIVE) {
+    throw errors.badRequest('Only active gigs can be paused');
+  }
+  if (action === 'RESUME' && gig.status !== GigStatus.PAUSED) {
+    throw errors.badRequest('Only paused gigs can be resumed');
+  }
+  return db.gig.update({ where: { id: gigId }, data: { status: next[action] } });
+}
