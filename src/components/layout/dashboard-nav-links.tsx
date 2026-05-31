@@ -15,6 +15,7 @@ import {
   Settings,
   ShieldCheck,
   Compass,
+  Heart,
   Wand2,
   type LucideIcon,
 } from 'lucide-react';
@@ -74,6 +75,7 @@ function sectionsFor(role: Role): NavSection[] {
       items: [
         { href: '/ai-match', label: 'AI Match', icon: Sparkles },
         { href: '/explore', label: 'Explore', icon: Compass },
+        { href: '/favorites', label: 'Saved', icon: Heart },
       ],
     },
     { title: 'Growth', items: growth },

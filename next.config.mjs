@@ -4,6 +4,9 @@ const nextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['@prisma/client', 'bcryptjs'],
   images: {
+    // Demo uses local SVG placeholders served from /public; skip the optimizer
+    // so images always render instantly with no external dependency.
+    unoptimized: true,
     remotePatterns: [
       { protocol: 'https', hostname: '**' },
       { protocol: 'http', hostname: 'localhost' },

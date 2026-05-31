@@ -22,7 +22,7 @@ import { CATEGORIES, PLATFORMS } from '@/lib/validation/common';
 import { PLATFORM_LABEL } from '@/components/platform-icon';
 import { formatMoney } from '@/lib/money';
 import { postJson, ApiError } from '@/lib/api-client';
-import { cn, slugify } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 const STEPS = ['Overview', 'Pricing', 'Description', 'Requirements', 'Media', 'Review'];
 
@@ -205,7 +205,7 @@ export function GigWizard() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => setImages((prev) => prev.map((_, i) => `https://picsum.photos/seed/${slugify(title) || 'gig'}-${i + 1}/800/500`).concat(prev.length < 3 ? [`https://picsum.photos/seed/${slugify(title) || 'gig'}-${prev.length + 1}/800/500`] : []))}
+                  onClick={() => setImages(['/img/covers/cover-1.svg', '/img/covers/cover-5.svg', '/img/covers/cover-3.svg'])}
                 >
                   <Sparkles className="size-4" /> Use sample images
                 </Button>

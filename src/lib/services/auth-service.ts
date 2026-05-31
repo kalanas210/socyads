@@ -16,8 +16,9 @@ import { NotificationKind, PointsReason, ReferralStatus, Role, type User } from 
 import type { GoogleProfile } from '@/lib/auth/google';
 import type { RegisterInput } from '@/lib/validation/auth';
 
-function avatarFor(name: string): string {
-  return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundType=gradientLinear`;
+function avatarFor(_name: string): string | null {
+  // Avatars render as styled initials (AvatarFallback) — no external image deps.
+  return null;
 }
 
 async function uniqueReferralCode(): Promise<string> {

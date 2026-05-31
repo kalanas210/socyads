@@ -72,10 +72,12 @@ function orderNumber(): string {
   return `CH-${stamp}-${suffix}`;
 }
 function img(seed: string, i: number): string {
-  return `https://picsum.photos/seed/${seed}-${i}/800/500`;
+  // Local gradient placeholder covers (public/img/covers) — no external deps.
+  return `/img/covers/cover-${(fnv1a(`${seed}-${i}`) % 8) + 1}.svg`;
 }
-function avatar(name: string): string {
-  return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundType=gradientLinear`;
+function avatar(_name: string): string | null {
+  // Avatars render as styled initials (AvatarFallback) — fully local.
+  return null;
 }
 
 interface SocialSpec {

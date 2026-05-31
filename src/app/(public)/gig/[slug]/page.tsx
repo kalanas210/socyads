@@ -5,7 +5,10 @@ import { notFound } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import { Star, MapPin, Calendar, ChevronRight, ShoppingBag } from 'lucide-react';
 import { getGigBySlug } from '@/lib/services/gig-service';
+import { getCurrentUser } from '@/lib/auth/session';
+import { isFavorited } from '@/lib/services/favorite-service';
 import { GigOrderPanel } from './order-panel';
+import { FavoriteButton } from '@/components/gig/favorite-button';
 import { SocialAccounts } from '@/components/verification/social-accounts';
 import { VerificationBadge } from '@/components/verification-badge';
 import { PlatformIcon, PLATFORM_LABEL } from '@/components/platform-icon';
@@ -31,6 +34,9 @@ export default async function GigPage({ params }: { params: Promise<{ slug: stri
   const { slug } = await params;
   const gig = await getGigBySlug(slug);
   if (!gig) notFound();
+
+  const user = await getCurrentUser();
+  const favorited = user ? await isFavorited(user.id, gig.id) : false;
 
   const accounts = gig.seller.sellerProfile?.socialAccounts ?? [];
   const match = accounts.find((a) => a.platform === gig.platform);
@@ -73,6 +79,9 @@ export default async function GigPage({ params }: { params: Promise<{ slug: stri
               <PlatformIcon platform={gig.platform} className="size-3" />
               {PLATFORM_LABEL[gig.platform]}
             </Badge>
+            <span className="ml-auto">
+              <FavoriteButton gigId={gig.id} slug={gig.slug} initialFavorited={favorited} isAuthed={!!user} />
+            </span>
           </div>
 
           {/* Gallery */}
