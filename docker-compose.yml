@@ -1,0 +1,26 @@
+# Canonical local dev database: PostgreSQL 16 + pgvector.
+# Usage:
+#   docker compose up -d db
+#   # set DATABASE_URL to port 5432 (see .env.example), then:
+#   pnpm setup        # generate + db push + seed
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: creatorhub-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: creatorhub
+      POSTGRES_PASSWORD: creatorhub
+      POSTGRES_DB: creatorhub
+    ports:
+      - '5432:5432'
+    volumes:
+      - creatorhub_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U creatorhub -d creatorhub']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  creatorhub_pgdata:

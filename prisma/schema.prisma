@@ -1,0 +1,592 @@
+// CreatorHub — data model. PostgreSQL via Prisma.
+// Money is stored as integer minor units (cents). Points are integers.
+// Embeddings use Float[] (plain-Postgres compatible); production may add a
+// pgvector `vector` column via raw migration (see DECISIONS D-022, VectorStore).
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ──────────────────────────────── Enums ────────────────────────────────
+
+enum Role {
+  BUYER
+  SELLER
+  ADMIN
+}
+
+enum ApplicationStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum KycStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum Platform {
+  YOUTUBE
+  FACEBOOK
+  TIKTOK
+  INSTAGRAM
+}
+
+enum VerificationTier {
+  API_VERIFIED
+  LIVE_VERIFIED
+  SELF_REPORTED
+}
+
+enum GigStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  PAUSED
+  DENIED
+}
+
+enum PackageTier {
+  BASIC
+  STANDARD
+  PREMIUM
+}
+
+enum OrderStatus {
+  PENDING_REQUIREMENTS
+  IN_PROGRESS
+  DELIVERED
+  REVISION_REQUESTED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum PaymentStatus {
+  UNPAID
+  ESCROW_HELD
+  RELEASED
+  REFUNDED
+}
+
+enum PaymentState {
+  CREATED
+  PENDING
+  HELD
+  RELEASED
+  REFUNDED
+  FAILED
+}
+
+enum LedgerKind {
+  ESCROW_HOLD
+  ESCROW_RELEASE
+  COMMISSION
+  REFUND
+  PAYOUT
+}
+
+enum MeetingPurpose {
+  VERIFICATION
+  BRIEFING
+  GENERAL
+}
+
+enum MeetingStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum PointsReason {
+  PURCHASE
+  REFERRAL_REWARD
+  AI_USAGE
+  BOOST_SPEND
+  ADMIN_ADJUST
+  SIGNUP_BONUS
+}
+
+enum ReferralStatus {
+  PENDING
+  QUALIFIED
+  REWARDED
+}
+
+enum BoostStatus {
+  SCHEDULED
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum NotificationKind {
+  ORDER
+  MESSAGE
+  VERIFICATION
+  REVIEW
+  SYSTEM
+  REFERRAL
+  MEETING
+}
+
+// ──────────────────────────────── Core ─────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String?
+  googleId      String?   @unique
+  name          String
+  avatarUrl     String?
+  role          Role      @default(BUYER)
+  isActive      Boolean   @default(true)
+  pointsBalance Int       @default(0)
+  referralCode  String    @unique
+  tokenVersion  Int       @default(0)
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sellerProfile    SellerProfile?
+  gigs             Gig[]                @relation("SellerGigs")
+  ordersBought     Order[]              @relation("BuyerOrders")
+  ordersSold       Order[]              @relation("SellerOrders")
+  messages         Message[]            @relation("SentMessages")
+  conversationsA   Conversation[]       @relation("ConvParticipantA")
+  conversationsB   Conversation[]       @relation("ConvParticipantB")
+  meetingsAsBuyer  Meeting[]            @relation("BuyerMeetings")
+  meetingsAsSeller Meeting[]            @relation("SellerMeetings")
+  availability     AvailabilitySlot[]   @relation("SellerAvailability")
+  reviewsAuthored  Review[]             @relation("ReviewAuthor")
+  reviewsReceived  Review[]             @relation("ReviewTarget")
+  pointsLedger     PointsLedger[]
+  ledgerEntries    LedgerEntry[]
+  referralsMade    Referral[]           @relation("Referrer")
+  referralReceived Referral?            @relation("Referred")
+  aiUsages         AiUsage[]
+  aiQuotas         AiQuota[]
+  notifications    Notification[]
+  favorites        Favorite[]           @relation("UserFavorites")
+  passwordResets   PasswordResetToken[]
+
+  @@index([role])
+}
+
+model SellerProfile {
+  id                 String            @id @default(cuid())
+  userId             String            @unique
+  professionalTitle  String
+  bio                String            @default("")
+  location           String?
+  skills             String[]          @default([])
+  categories         String[]          @default([])
+  websiteUrl         String?
+  rating             Float             @default(0)
+  ratingCount        Int               @default(0)
+  totalEarningsCents Int               @default(0)
+  completedOrders    Int               @default(0)
+  applicationStatus  ApplicationStatus @default(DRAFT)
+  appliedAt          DateTime?
+  reviewedAt         DateTime?
+  reviewedById       String?
+  rejectionReason    String?
+  kycIdDocUrl        String?
+  kycAddressProofUrl String?
+  kycStatus          KycStatus         @default(NOT_SUBMITTED)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  socialAccounts SocialAccount[]
+
+  @@index([applicationStatus])
+}
+
+model SocialAccount {
+  id                  String           @id @default(cuid())
+  sellerProfileId     String
+  platform            Platform
+  handle              String
+  profileUrl          String
+  claimedFollowers    Int              @default(0)
+  verificationTier    VerificationTier @default(SELF_REPORTED)
+  verifiedFollowers   Int?
+  verifiedViews       Int?
+  engagementRatePct   Float?
+  publicCheckPassed   Boolean?
+  publicCheckFetched  Int?
+  publicCheckRatio    Float?
+  proofScreenshotUrls String[]         @default([])
+  oauthRef            String?
+  meetingId           String?
+  verifiedAt          DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  sellerProfile SellerProfile @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([sellerProfileId, platform])
+  @@index([platform, verificationTier])
+}
+
+model Gig {
+  id           String    @id @default(cuid())
+  sellerId     String
+  title        String
+  slug         String    @unique
+  category     String
+  subcategory  String?
+  platform     Platform
+  tags         String[]  @default([])
+  description  String
+  requirements String    @default("")
+  status       GigStatus @default(DRAFT)
+  images       String[]  @default([])
+  videoUrl     String?
+  views        Int       @default(0)
+  clicks       Int       @default(0)
+  orderCount   Int       @default(0)
+  rating       Float     @default(0)
+  reviewCount  Int       @default(0)
+  deniedReason String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  seller    User          @relation("SellerGigs", fields: [sellerId], references: [id], onDelete: Cascade)
+  packages  GigPackage[]
+  orders    Order[]
+  reviews   Review[]
+  embedding GigEmbedding?
+  boosts    Boost[]
+  favorites Favorite[]
+
+  @@index([status, category])
+  @@index([platform])
+  @@index([sellerId])
+}
+
+model GigPackage {
+  id           String      @id @default(cuid())
+  gigId        String
+  tier         PackageTier
+  title        String
+  description  String
+  priceCents   Int
+  deliveryDays Int
+  revisions    Int
+  features     String[]    @default([])
+
+  gig Gig @relation(fields: [gigId], references: [id], onDelete: Cascade)
+
+  @@unique([gigId, tier])
+}
+
+model Order {
+  id                  String        @id @default(cuid())
+  orderNumber         String        @unique
+  gigId               String
+  packageTier         PackageTier
+  buyerId             String
+  sellerId            String
+  requirements        String?
+  status              OrderStatus   @default(PENDING_REQUIREMENTS)
+  paymentStatus       PaymentStatus @default(UNPAID)
+  amountCents         Int
+  commissionCents     Int           @default(0)
+  sellerEarningsCents Int           @default(0)
+  currency            String        @default("USD")
+  deliveryNote        String?
+  deliveryFiles       String[]      @default([])
+  revisionCount       Int           @default(0)
+  maxRevisions        Int           @default(0)
+  dueAt               DateTime?
+  deliveredAt         DateTime?
+  completedAt         DateTime?
+  cancelledAt         DateTime?
+  disputedAt          DateTime?
+  disputeReason       String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  gig              Gig               @relation(fields: [gigId], references: [id])
+  buyer            User              @relation("BuyerOrders", fields: [buyerId], references: [id])
+  seller           User              @relation("SellerOrders", fields: [sellerId], references: [id])
+  payment          Payment?
+  review           Review?
+  revisionRequests RevisionRequest[]
+  conversation     Conversation?
+  ledgerEntries    LedgerEntry[]
+
+  @@index([buyerId, status])
+  @@index([sellerId, status])
+}
+
+model RevisionRequest {
+  id        String   @id @default(cuid())
+  orderId   String
+  message   String
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Payment {
+  id                String       @id @default(cuid())
+  orderId           String       @unique
+  provider          String
+  providerRef       String?
+  checkoutUrl       String?
+  amountCents       Int
+  currency          String       @default("USD")
+  state             PaymentState @default(CREATED)
+  payoutRef         String?
+  rawEvents         Json?
+  processedEventIds String[]     @default([])
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([provider, providerRef])
+}
+
+model LedgerEntry {
+  id          String     @id @default(cuid())
+  userId      String?
+  orderId     String?
+  kind        LedgerKind
+  amountCents Int
+  currency    String     @default("USD")
+  memo        String     @default("")
+  createdAt   DateTime   @default(now())
+
+  user  User?  @relation(fields: [userId], references: [id])
+  order Order? @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@index([userId])
+}
+
+model Conversation {
+  id             String   @id @default(cuid())
+  participantAId String
+  participantBId String
+  orderId        String?  @unique
+  lastMessageAt  DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  participantA User      @relation("ConvParticipantA", fields: [participantAId], references: [id])
+  participantB User      @relation("ConvParticipantB", fields: [participantBId], references: [id])
+  order        Order?    @relation(fields: [orderId], references: [id])
+  messages     Message[]
+
+  @@index([participantAId])
+  @@index([participantBId])
+}
+
+model Message {
+  id             String    @id @default(cuid())
+  conversationId String
+  senderId       String
+  body           String
+  rawHadContact  Boolean   @default(false)
+  attachments    String[]  @default([])
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+}
+
+model Meeting {
+  id              String         @id @default(cuid())
+  buyerId         String
+  sellerId        String
+  scheduledAt     DateTime
+  durationMins    Int            @default(30)
+  roomId          String?
+  joinUrl         String?
+  purpose         MeetingPurpose @default(GENERAL)
+  status          MeetingStatus  @default(SCHEDULED)
+  socialAccountId String?
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  buyer  User @relation("BuyerMeetings", fields: [buyerId], references: [id])
+  seller User @relation("SellerMeetings", fields: [sellerId], references: [id])
+
+  @@index([sellerId])
+  @@index([buyerId])
+}
+
+model AvailabilitySlot {
+  id       String @id @default(cuid())
+  sellerId String
+  weekday  Int // 0=Sun..6=Sat
+  startMin Int // minutes from midnight
+  endMin   Int
+
+  seller User @relation("SellerAvailability", fields: [sellerId], references: [id], onDelete: Cascade)
+
+  @@unique([sellerId, weekday, startMin])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  orderId   String   @unique
+  authorId  String
+  targetId  String
+  gigId     String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+
+  order  Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  author User  @relation("ReviewAuthor", fields: [authorId], references: [id])
+  target User  @relation("ReviewTarget", fields: [targetId], references: [id])
+  gig    Gig   @relation(fields: [gigId], references: [id])
+
+  @@index([gigId])
+  @@index([targetId])
+}
+
+model PointsLedger {
+  id           String       @id @default(cuid())
+  userId       String
+  delta        Int
+  balanceAfter Int
+  reason       PointsReason
+  refId        String?
+  memo         String       @default("")
+  createdAt    DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Referral {
+  id              String         @id @default(cuid())
+  referrerId      String
+  referredUserId  String?        @unique
+  status          ReferralStatus @default(PENDING)
+  rewardPoints    Int            @default(0)
+  qualifiedAt     DateTime?
+  rewardGrantedAt DateTime?
+  createdAt       DateTime       @default(now())
+
+  referrer User  @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referred User? @relation("Referred", fields: [referredUserId], references: [id])
+
+  @@index([referrerId])
+}
+
+model Boost {
+  id          String      @id @default(cuid())
+  gigId       String
+  slot        Int         @default(0)
+  startsAt    DateTime
+  endsAt      DateTime
+  pointsSpent Int
+  status      BoostStatus @default(SCHEDULED)
+  createdAt   DateTime    @default(now())
+
+  gig Gig @relation(fields: [gigId], references: [id], onDelete: Cascade)
+
+  @@index([status, endsAt])
+  @@index([gigId])
+}
+
+model GigEmbedding {
+  id        String   @id @default(cuid())
+  gigId     String   @unique
+  vector    Float[]
+  model     String
+  content   String
+  updatedAt DateTime @updatedAt
+
+  gig Gig @relation(fields: [gigId], references: [id], onDelete: Cascade)
+}
+
+model AiUsage {
+  id            String   @id @default(cuid())
+  userId        String
+  feature       String
+  tokensUsed    Int      @default(0)
+  pointsCharged Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model AiQuota {
+  id        String   @id @default(cuid())
+  userId    String
+  period    String // YYYYMM
+  used      Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, period])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  kind      NotificationKind
+  title     String
+  body      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  gigId     String
+  createdAt DateTime @default(now())
+
+  user User @relation("UserFavorites", fields: [userId], references: [id], onDelete: Cascade)
+  gig  Gig  @relation(fields: [gigId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gigId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

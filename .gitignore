@@ -1,0 +1,46 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+
+# env
+.env
+.env*.local
+.env.local
+
+# local dev database cluster (see DECISIONS D-023)
+/.localdb/
+
+# local uploads (dev UploadProvider)
+/public/uploads/
+/.uploads/
+
+# testing
+/coverage/
+/test-results/
+/playwright-report/
+/.playwright/
+/playwright/.cache/
+
+# prisma
+prisma/*.db
+prisma/*.db-journal
+
+# misc
+.DS_Store
+*.pem
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.turbo/
+tsconfig.tsbuildinfo

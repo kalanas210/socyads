@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 245 75% 59%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+
+    --accent: 245 80% 96%;
+    --accent-foreground: 245 75% 40%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 158 64% 39%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 28 80% 16%;
+
+    --brand: 262 83% 58%;
+    --brand-foreground: 0 0% 100%;
+
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 245 75% 59%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 224 47% 7%;
+    --foreground: 210 20% 98%;
+
+    --card: 224 40% 10%;
+    --card-foreground: 210 20% 98%;
+
+    --popover: 224 40% 10%;
+    --popover-foreground: 210 20% 98%;
+
+    --primary: 245 80% 67%;
+    --primary-foreground: 224 47% 9%;
+
+    --secondary: 223 30% 16%;
+    --secondary-foreground: 210 20% 98%;
+
+    --muted: 223 30% 16%;
+    --muted-foreground: 217 15% 65%;
+
+    --accent: 223 35% 18%;
+    --accent-foreground: 245 80% 80%;
+
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 158 64% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 55%;
+    --warning-foreground: 28 80% 12%;
+
+    --brand: 262 83% 68%;
+    --brand-foreground: 224 47% 9%;
+
+    --border: 223 30% 20%;
+    --input: 223 30% 22%;
+    --ring: 245 80% 67%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection {
+    @apply bg-primary/20;
+  }
+}
+
+@layer utilities {
+  .container-tight {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .gradient-mesh {
+    background-image:
+      radial-gradient(at 0% 0%, hsl(var(--brand) / 0.12) 0px, transparent 50%),
+      radial-gradient(at 90% 10%, hsl(var(--primary) / 0.14) 0px, transparent 50%),
+      radial-gradient(at 30% 90%, hsl(199 89% 60% / 0.1) 0px, transparent 50%);
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+}
+
+/* sonner toast theming */
+[data-sonner-toaster] {
+  font-family: var(--font-sans);
+}
