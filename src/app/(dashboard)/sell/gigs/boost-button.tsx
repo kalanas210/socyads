@@ -30,7 +30,7 @@ export function BoostButton({ gigId, pointsPerDay }: { gigId: string; pointsPerD
     setBusy(true);
     try {
       await postJson('/api/boosts', { gigId, days });
-      toast.success('Gig boosted — it now appears in promoted slots');
+      toast.success('Gig boosted - it now appears in promoted slots');
       setOpen(false);
       router.refresh();
     } catch (err) {

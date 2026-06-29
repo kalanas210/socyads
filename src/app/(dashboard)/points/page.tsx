@@ -51,7 +51,7 @@ export default async function PointsPage() {
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{REASON_LABEL[e.reason]}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {e.memo || '—'} · {format(e.createdAt, 'PP')}
+                    {e.memo || '-'} · {format(e.createdAt, 'PP')}
                   </p>
                 </div>
                 <div className="text-right">

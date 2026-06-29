@@ -37,7 +37,7 @@ export function MockRoom({
     try {
       const res = await postJson<{ upgraded: { tier: string } | null }>(`/api/meetings/${meetingId}/complete`, {});
       toast.success(
-        res.upgraded ? `Meeting complete — account is now ${res.upgraded.tier.replace('_', '-').toLowerCase()}` : 'Meeting complete',
+        res.upgraded ? `Meeting complete - account is now ${res.upgraded.tier.replace('_', '-').toLowerCase()}` : 'Meeting complete',
       );
       router.push('/meetings');
       router.refresh();

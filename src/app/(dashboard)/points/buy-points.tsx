@@ -27,7 +27,7 @@ export function BuyPoints({ pointsPerUsd }: { pointsPerUsd: number }) {
     <Card className="p-5">
       <h2 className="mb-1 font-display font-semibold">Buy points</h2>
       <p className="mb-4 text-sm text-muted-foreground">
-        Points power AI tools and gig boosts. Spend-only — they're never cashable.
+        Points power AI tools and gig boosts. Spend-only - they're never cashable.
       </p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {BUNDLES.map((points) => (

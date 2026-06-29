@@ -1,5 +1,5 @@
 /**
- * Points ledger rules. Closed-loop, spend-only virtual currency — a balance can
+ * Points ledger rules. Closed-loop, spend-only virtual currency - a balance can
  * never go negative and there is no reason code that converts points back to
  * money (no cash-out). Pure module.
  */
@@ -46,7 +46,7 @@ export function canSpend(balance: number, cost: number): boolean {
 
 /**
  * Recompute a running balance from an append-only ledger and verify each
- * recorded `balanceAfter` matches — catches tampering or out-of-order writes.
+ * recorded `balanceAfter` matches - catches tampering or out-of-order writes.
  */
 export function replayLedger(entries: { delta: number; balanceAfter: number }[]): number {
   let balance = 0;

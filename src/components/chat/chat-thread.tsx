@@ -90,7 +90,7 @@ export function ChatThread({
       <div className="scrollbar-thin flex-1 space-y-3 overflow-y-auto p-4">
         {messages.length === 0 && (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Say hello — start the conversation.
+            Say hello - start the conversation.
           </p>
         )}
         {messages.map((m) => {

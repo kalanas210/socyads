@@ -1,5 +1,5 @@
 /**
- * Binance Pay (crypto) — order create API + webhook callbacks.
+ * Binance Pay (crypto) - order create API + webhook callbacks.
  * Docs: https://developer.binance.com/docs/binance-pay/api-order-create-v3
  *
  * Signature: HMAC-SHA512( `${timestamp}\n${nonce}\n${body}\n`, apiSecret ) hex, UPPERCASE.

@@ -5,6 +5,7 @@
  * notifications) atomically.
  */
 import { db } from '@/lib/db';
+import { strArray } from '@/lib/json';
 import { env } from '@/lib/env';
 import {
   applyOrderEvent,
@@ -82,7 +83,7 @@ export async function createOrder(buyerId: string, gigId: string, packageTier: P
 export async function markOrderPaid(tx: Tx, orderId: string): Promise<void> {
   const order = await tx.order.findUnique({ where: { id: orderId } });
   if (!order) return;
-  if (order.paymentStatus !== PaymentStatus.UNPAID) return; // already funded — idempotent
+  if (order.paymentStatus !== PaymentStatus.UNPAID) return; // already funded - idempotent
 
   const { state, ledger } = applyOrderEvent(toState(order), { type: 'PAY' }, context(order));
   await tx.order.update({ where: { id: orderId }, data: { paymentStatus: state.paymentStatus } });
@@ -159,14 +160,14 @@ async function maybeRewardReferral(tx: Tx, buyerId: string): Promise<void> {
   });
   await grantPoints(tx, referral.referrerId, referral.rewardPoints, 'REFERRAL_REWARD', {
     refId: referral.id,
-    memo: 'Referral reward — referred user completed their first order',
+    memo: 'Referral reward - referred user completed their first order',
   });
   await notify(
     tx,
     referral.referrerId,
     NotificationKind.REFERRAL,
     'Referral reward earned! 🎁',
-    `You earned ${referral.rewardPoints} points — your referral completed their first order.`,
+    `You earned ${referral.rewardPoints} points - your referral completed their first order.`,
     '/referrals',
   );
 }
@@ -302,7 +303,7 @@ export async function listOrdersForUser(userId: string, role: Role, as: 'buyer' 
         : as === 'buyer'
           ? { buyerId: userId }
           : { OR: [{ buyerId: userId }, { sellerId: userId }] };
-  return db.order.findMany({
+  const orders = await db.order.findMany({
     where,
     orderBy: { createdAt: 'desc' },
     include: {
@@ -311,4 +312,6 @@ export async function listOrdersForUser(userId: string, role: Role, as: 'buyer' 
       seller: { select: { id: true, name: true, avatarUrl: true } },
     },
   });
+  // `gig.images` is a Json column; coerce to string[] for the OrderList shape.
+  return orders.map((o) => ({ ...o, gig: { ...o.gig, images: strArray(o.gig.images) } }));
 }

@@ -11,6 +11,7 @@ import { MockPaymentProvider } from '@/lib/adapters/payments/mock';
 import type { VerifyWebhookInput } from '@/lib/adapters/payments/types';
 import { markOrderPaid } from './order-service';
 import { errors } from '@/server/errors';
+import { strArray } from '@/lib/json';
 import { PaymentState } from '@prisma/client';
 
 export async function createCheckoutForOrder(orderId: string, buyer: { email: string; name: string }) {
@@ -26,7 +27,7 @@ export async function createCheckoutForOrder(orderId: string, buyer: { email: st
     purpose: 'order',
     amountCents: order.amountCents,
     currency: order.currency,
-    description: `CreatorHub order ${order.orderNumber} — ${order.gig.title}`,
+    description: `CreatorHub order ${order.orderNumber} - ${order.gig.title}`,
     customerEmail: buyer.email,
     customerName: buyer.name,
     returnUrl: `${env.APP_URL}/orders/${orderId}?paid=1`,
@@ -65,13 +66,15 @@ export async function processWebhook(providerName: string, input: VerifyWebhookI
   });
   if (!payment) return { handled: false as const };
 
-  // Idempotency by event id.
-  if (payment.processedEventIds.includes(event.eventId)) {
+  // Idempotency by event id. `processedEventIds` is a Json array column; append
+  // by writing the full array (MySQL/Prisma has no scalar-list `push`).
+  const processedEventIds = strArray(payment.processedEventIds);
+  if (processedEventIds.includes(event.eventId)) {
     return { handled: true as const, idempotent: true };
   }
   await db.payment.update({
     where: { id: payment.id },
-    data: { processedEventIds: { push: event.eventId } },
+    data: { processedEventIds: [...processedEventIds, event.eventId] },
   });
 
   if (event.type === 'paid') {

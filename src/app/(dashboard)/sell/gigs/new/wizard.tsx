@@ -243,7 +243,7 @@ export function GigWizard() {
             <ReviewRow label="Title" value={title} />
             <ReviewRow label="Category" value={`${category}${subcategory ? ` · ${subcategory}` : ''} · ${PLATFORM_LABEL[platform]}`} />
             <ReviewRow label="Packages" value={packages.map((p) => `${p.tier} ${formatMoney(p.priceUsd * 100)}`).join('  ·  ')} />
-            <ReviewRow label="Tags" value={tags.join(', ') || '—'} />
+            <ReviewRow label="Tags" value={tags.join(', ') || '-'} />
             <ReviewRow label="Images" value={`${images.filter(Boolean).length} added`} />
             <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
               Submitting sends your gig to admin moderation. Once approved it goes live.

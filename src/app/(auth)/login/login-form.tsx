@@ -38,19 +38,27 @@ export function LoginForm() {
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold">Welcome back</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Log in to manage your campaigns and orders.</p>
+      <span className="inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.2em] text-primary">
+        <span className="h-px w-6 bg-primary/60" aria-hidden />
+        Sign in
+      </span>
+      <h1 className="mt-4 text-balance font-display text-3xl font-medium leading-[1.08] tracking-tight">
+        Welcome <span className="italic text-primary">back</span>.
+      </h1>
+      <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground">
+        Log in to manage your campaigns and orders.
+      </p>
 
-      <div className="mt-6">
+      <div className="mt-8">
         <GoogleButton next={next} />
       </div>
-      <div className="my-5 flex items-center gap-3">
-        <Separator className="flex-1" />
-        <span className="text-xs text-muted-foreground">or</span>
-        <Separator className="flex-1" />
+      <div className="my-6 flex items-center gap-4">
+        <Separator className="flex-1 bg-border/70" />
+        <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">or</span>
+        <Separator className="flex-1 bg-border/70" />
       </div>
 
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form onSubmit={onSubmit} className="space-y-5" noValidate>
         <Field label="Email" htmlFor="email" error={errors.email?.message}>
           <Input id="email" type="email" autoComplete="email" placeholder="you@brand.com" {...register('email')} />
         </Field>
@@ -66,13 +74,13 @@ export function LoginForm() {
             Forgot password?
           </Link>
         </div>
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
+        <Button type="submit" variant="brand" size="lg" className="w-full" disabled={isSubmitting}>
           {isSubmitting && <Spinner />}
           Log in
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-8 border-t border-border/70 pt-6 text-sm text-muted-foreground">
         New to CreatorHub?{' '}
         <Link href="/register" className="font-medium text-primary hover:underline">
           Create an account

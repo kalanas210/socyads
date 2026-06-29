@@ -1,5 +1,5 @@
 /**
- * Coinbase Commerce (crypto) — hosted checkout via the Charges API + webhooks.
+ * Coinbase Commerce (crypto) - hosted checkout via the Charges API + webhooks.
  * Docs: https://docs.cloud.coinbase.com/commerce/docs/
  *
  * Webhook signature: header `X-CC-Webhook-Signature` = HMAC-SHA256(rawBody, sharedSecret) hex.

@@ -19,7 +19,7 @@ export function evaluateReferralReward(
   input: ReferralEvalInput,
   minCompletedOrders = 1,
 ): ReferralEvalResult {
-  // Already paid out — never grant again (idempotent).
+  // Already paid out - never grant again (idempotent).
   if (input.status === ReferralStatus.REWARDED) {
     return { nextStatus: ReferralStatus.REWARDED, grantReward: false };
   }

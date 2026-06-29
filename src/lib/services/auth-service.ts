@@ -17,7 +17,7 @@ import type { GoogleProfile } from '@/lib/auth/google';
 import type { RegisterInput } from '@/lib/validation/auth';
 
 function avatarFor(_name: string): string | null {
-  // Avatars render as styled initials (AvatarFallback) — no external image deps.
+  // Avatars render as styled initials (AvatarFallback) - no external image deps.
   return null;
 }
 

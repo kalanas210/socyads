@@ -127,7 +127,7 @@ export async function matchGigs(userId: string, query: string): Promise<MatchRes
     })),
   );
 
-  // Basic matching is free — log usage with 0 points charged.
+  // Basic matching is free - log usage with 0 points charged.
   await db.aiUsage.create({ data: { userId, feature: 'match', tokensUsed: tokens, pointsCharged: 0 } }).catch(() => {});
 
   return { gigs: cards, explanation: text, intent };

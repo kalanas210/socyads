@@ -72,9 +72,10 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       boxShadow: {
-        soft: '0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.06)',
-        card: '0 1px 3px 0 rgb(16 24 40 / 0.05), 0 8px 24px -12px rgb(16 24 40 / 0.18)',
-        lift: '0 12px 32px -12px rgb(16 24 40 / 0.28)',
+        // Tuned for the dark canvas: depth comes from a hairline + a deep, soft drop.
+        soft: '0 1px 2px 0 rgb(0 0 0 / 0.4)',
+        card: '0 1px 0 0 hsl(36 10% 16% / 0.8), 0 24px 48px -28px rgb(0 0 0 / 0.7)',
+        lift: '0 32px 64px -32px rgb(0 0 0 / 0.75)',
       },
       keyframes: {
         'accordion-down': {
@@ -93,12 +94,17 @@ const config: Config = {
         shimmer: {
           '100%': { transform: 'translateX(100%)' },
         },
+        marquee: {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-50%)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in': 'fade-in 0.3s ease-out',
         'slide-up': 'slide-up 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+        marquee: 'marquee 40s linear infinite',
       },
     },
   },

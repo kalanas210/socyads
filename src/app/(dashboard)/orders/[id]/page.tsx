@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { formatMoney, splitCommission } from '@/lib/money';
 import { env } from '@/lib/env';
 import { initials } from '@/lib/utils';
+import { strArray } from '@/lib/json';
 import { AppError } from '@/server/errors';
 import { Role } from '@prisma/client';
 
@@ -34,6 +35,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const viewer: Viewer = user.role === Role.ADMIN ? 'admin' : order.buyerId === user.id ? 'buyer' : 'seller';
   const split = splitCommission(order.amountCents, env.PLATFORM_COMMISSION_BPS);
   const counterparty = viewer === 'seller' ? order.buyer : order.seller;
+  const deliveryFiles = strArray(order.deliveryFiles);
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -85,15 +87,15 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           )}
 
           {/* Delivery */}
-          {order.deliveryNote || order.deliveryFiles.length > 0 ? (
+          {order.deliveryNote || deliveryFiles.length > 0 ? (
             <Card className="border-success/30 bg-success/5 p-5">
               <h2 className="mb-2 flex items-center gap-2 font-display text-base font-semibold">
                 <FileCheck2 className="size-4 text-success" /> Delivery
               </h2>
               {order.deliveryNote && <p className="text-sm text-muted-foreground">{order.deliveryNote}</p>}
-              {order.deliveryFiles.length > 0 && (
+              {deliveryFiles.length > 0 && (
                 <div className="mt-3 space-y-1">
-                  {order.deliveryFiles.map((f, i) => (
+                  {deliveryFiles.map((f, i) => (
                     <a key={i} href={f} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium text-primary hover:underline">
                       {f}
                     </a>

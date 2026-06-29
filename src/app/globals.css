@@ -2,85 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * CreatorHub design system: dark editorial.
+ * Warm near-black canvas, warm off-white type, a single confident amber accent.
+ * No AI-purple gradients, no glassmorphism, no floating blobs. Restraint first.
+ */
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    --background: 30 8% 5%; /* warm near-black */
+    --foreground: 40 30% 94%; /* warm off-white */
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card: 28 9% 8%;
+    --card-foreground: 40 30% 94%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover: 26 10% 7%;
+    --popover-foreground: 40 30% 94%;
 
-    --primary: 245 75% 59%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 41 78% 56%; /* amber */
+    --primary-foreground: 30 14% 8%;
 
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 30 7% 12%;
+    --secondary-foreground: 40 24% 90%;
 
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
+    --muted: 30 7% 12%;
+    --muted-foreground: 38 9% 60%;
 
-    --accent: 245 80% 96%;
-    --accent-foreground: 245 75% 40%;
+    --accent: 38 24% 14%; /* warm amber-tinted surface */
+    --accent-foreground: 41 80% 66%;
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 4 72% 56%;
+    --destructive-foreground: 40 30% 96%;
 
-    --success: 158 64% 39%;
-    --success-foreground: 0 0% 100%;
+    --success: 150 46% 48%;
+    --success-foreground: 150 45% 7%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 28 80% 16%;
+    --warning: 38 90% 56%;
+    --warning-foreground: 36 55% 9%;
 
-    --brand: 262 83% 58%;
-    --brand-foreground: 0 0% 100%;
+    --brand: 41 78% 56%;
+    --brand-foreground: 30 14% 8%;
 
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 245 75% 59%;
+    --border: 36 10% 16%;
+    --input: 36 10% 18%;
+    --ring: 41 78% 56%;
 
-    --radius: 0.75rem;
-  }
-
-  .dark {
-    --background: 224 47% 7%;
-    --foreground: 210 20% 98%;
-
-    --card: 224 40% 10%;
-    --card-foreground: 210 20% 98%;
-
-    --popover: 224 40% 10%;
-    --popover-foreground: 210 20% 98%;
-
-    --primary: 245 80% 67%;
-    --primary-foreground: 224 47% 9%;
-
-    --secondary: 223 30% 16%;
-    --secondary-foreground: 210 20% 98%;
-
-    --muted: 223 30% 16%;
-    --muted-foreground: 217 15% 65%;
-
-    --accent: 223 35% 18%;
-    --accent-foreground: 245 80% 80%;
-
-    --destructive: 0 63% 50%;
-    --destructive-foreground: 0 0% 100%;
-
-    --success: 158 64% 45%;
-    --success-foreground: 0 0% 100%;
-
-    --warning: 38 92% 55%;
-    --warning-foreground: 28 80% 12%;
-
-    --brand: 262 83% 68%;
-    --brand-foreground: 224 47% 9%;
-
-    --border: 223 30% 20%;
-    --input: 223 30% 22%;
-    --ring: 245 80% 67%;
+    --radius: 0.5rem;
   }
 }
 
@@ -88,30 +55,67 @@
   * {
     @apply border-border;
   }
+  html {
+    background-color: hsl(var(--background));
+    color-scheme: dark;
+  }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Editorial display headings: tighter tracking, optical sizing. */
+  h1,
+  h2,
+  h3 {
+    font-feature-settings: 'ss01';
+    letter-spacing: -0.018em;
   }
   ::selection {
-    @apply bg-primary/20;
+    @apply bg-primary/25 text-foreground;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 }
 
 @layer utilities {
   .container-tight {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10;
+  }
+  .container-wide {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
   }
   .text-balance {
     text-wrap: balance;
   }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  /* A single restrained warm glow from the top. Not a mesh, not a blob field. */
   .gradient-mesh {
+    background-image: radial-gradient(
+      60% 60% at 50% -10%,
+      hsl(var(--primary) / 0.1),
+      transparent 70%
+    );
+  }
+  /* Fine hairline grid for section texture, faded at the edges. */
+  .bg-grid {
     background-image:
-      radial-gradient(at 0% 0%, hsl(var(--brand) / 0.12) 0px, transparent 50%),
-      radial-gradient(at 90% 10%, hsl(var(--primary) / 0.14) 0px, transparent 50%),
-      radial-gradient(at 30% 90%, hsl(199 89% 60% / 0.1) 0px, transparent 50%);
+      linear-gradient(to right, hsl(var(--border) / 0.6) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.6) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%);
+  }
+  /* Hairline divider that reads on the dark canvas. */
+  .rule {
+    @apply border-t border-border/70;
   }
   .scrollbar-thin {
     scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
   }
 }
 

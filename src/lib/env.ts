@@ -1,7 +1,7 @@
 /**
  * Centralized, validated environment configuration.
  *
- * SERVER-ONLY. Do not import this from client components — it exposes secrets.
+ * SERVER-ONLY. Do not import this from client components - it exposes secrets.
  * For values needed on the client, use `NEXT_PUBLIC_*` vars read directly.
  *
  * Philosophy (see DECISIONS D-003): every external dependency defaults to a dev
@@ -27,11 +27,11 @@ const schema = z.object({
   APP_URL: z.string().url().default('http://localhost:3000'),
   APP_NAME: z.string().default('CreatorHub'),
 
-  // Database. Defaults to the local dev cluster (scripts/dev-db). DB code throws a
-  // clear error if used while unreachable; pure unit tests never touch it.
+  // Database. MySQL 8. Defaults to the local Docker dev DB (docker compose up -d db).
+  // DB code throws a clear error if used while unreachable; pure unit tests never touch it.
   DATABASE_URL: z
     .string()
-    .default('postgresql://creatorhub:creatorhub@127.0.0.1:5544/creatorhub?schema=public'),
+    .default('mysql://creatorhub:creatorhub@127.0.0.1:3307/creatorhub'),
 
   // ---- Auth ----
   JWT_ACCESS_SECRET: z.string().min(1).default('dev-access-secret-change-me-please-0001'),
@@ -55,7 +55,8 @@ const schema = z.object({
   VIDEO_PROVIDER: providerEnum(['mock', 'livekit', 'daily'], 'mock'),
   REALTIME_PROVIDER: providerEnum(['mock', 'pusher'], 'mock'),
   EMAIL_PROVIDER: providerEnum(['console', 'smtp', 'resend'], 'console'),
-  VECTOR_BACKEND: providerEnum(['memory', 'pgvector'], 'memory'),
+  // MySQL has no pgvector; cosine top-K runs in-app (see adapters/vector).
+  VECTOR_BACKEND: providerEnum(['memory'], 'memory'),
 
   // ---- AI ----
   OPENAI_API_KEY: z.string().optional(),
@@ -130,7 +131,7 @@ function load(): Env {
   }
   const env = parsed.data;
 
-  // Enforce strong secrets at production *runtime* only — `next build` sets
+  // Enforce strong secrets at production *runtime* only - `next build` sets
   // NODE_ENV=production but shouldn't require real secrets to compile.
   const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
   if (env.NODE_ENV === 'production' && !isBuildPhase) {

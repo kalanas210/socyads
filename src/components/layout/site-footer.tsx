@@ -14,9 +14,9 @@ const COLUMNS = [
   {
     title: 'For creators',
     links: [
-      { href: '/register?role=SELLER', label: 'Become a seller' },
+      { href: '/register?role=SELLER', label: 'Become a creator' },
       { href: '/how-it-works', label: 'How it works' },
-      { href: '/sell/gigs', label: 'Seller dashboard' },
+      { href: '/sell/gigs', label: 'Creator dashboard' },
     ],
   },
   {
@@ -30,23 +30,29 @@ const COLUMNS = [
 ];
 
 export function SiteFooter() {
+  const year = new Date().getFullYear();
   return (
-    <footer className="border-t bg-card/40">
-      <div className="container-tight grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div className="space-y-3">
+    <footer className="relative mt-24 border-t border-border/70">
+      <div className="container-tight grid gap-12 py-16 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+        <div className="max-w-xs space-y-5">
           <Logo />
-          <p className="max-w-xs text-sm text-muted-foreground">
-            The trust-first marketplace for influencer marketing. Verified audiences, safe escrow,
-            and everything in one place.
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            The trust-first marketplace for influencer marketing. Verified audiences, escrow-protected
+            payments, and one place to run the whole campaign.
+          </p>
+          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground/70">
+            Built for cricket and sport, open to every niche
           </p>
         </div>
         {COLUMNS.map((col) => (
           <div key={col.title}>
-            <h4 className="mb-3 text-sm font-semibold">{col.title}</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
+            <h4 className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground/70">
+              {col.title}
+            </h4>
+            <ul className="mt-4 space-y-3 text-sm text-foreground/80">
               {col.links.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="transition-colors hover:text-foreground">
+                  <Link href={l.href} className="transition-colors hover:text-primary">
                     {l.label}
                   </Link>
                 </li>
@@ -55,10 +61,23 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t">
-        <div className="container-tight flex flex-col items-center justify-between gap-2 py-5 text-xs text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} CreatorHub. A demo influencer-marketing marketplace.</p>
-          <p>Built with Next.js · Escrow-protected payments</p>
+
+      {/* Oversized editorial wordmark band */}
+      <div className="overflow-hidden border-t border-border/70">
+        <div className="container-tight">
+          <p
+            aria-hidden
+            className="select-none whitespace-nowrap py-6 font-display text-[19vw] font-medium leading-none tracking-tight text-foreground/[0.045]"
+          >
+            creatorhub
+          </p>
+        </div>
+      </div>
+
+      <div className="border-t border-border/70">
+        <div className="container-tight flex flex-col items-center justify-between gap-2 py-6 text-xs text-muted-foreground sm:flex-row">
+          <p>© {year} CreatorHub. A demo influencer-marketing marketplace.</p>
+          <p>Escrow-protected payments · Verified audiences</p>
         </div>
       </div>
     </footer>

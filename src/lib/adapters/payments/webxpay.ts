@@ -1,5 +1,5 @@
 /**
- * WEBXPAY (Sri Lanka) — hosted checkout via form POST + callback.
+ * WEBXPAY (Sri Lanka) - hosted checkout via form POST + callback.
  * Docs: https://www.webxpay.com/  (Online Payment Gateway integration)
  *
  * Production WEBXPAY encrypts the order payload with the merchant's RSA PUBLIC

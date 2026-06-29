@@ -72,12 +72,13 @@ function orderNumber(): string {
   return `CH-${stamp}-${suffix}`;
 }
 function img(seed: string, i: number): string {
-  // Local gradient placeholder covers (public/img/covers) — no external deps.
-  return `/img/covers/cover-${(fnv1a(`${seed}-${i}`) % 8) + 1}.svg`;
+  // Real demo photos via Lorem Picsum (deterministic by seed). Placeholder dummy
+  // content to be replaced from the admin panel. next.config allows any https host.
+  return `https://picsum.photos/seed/${encodeURIComponent(`${seed}-${i}`)}/1200/675`;
 }
-function avatar(_name: string): string | null {
-  // Avatars render as styled initials (AvatarFallback) — fully local.
-  return null;
+function avatar(name: string): string {
+  // Real demo portrait via pravatar (deterministic by name). Replaceable later.
+  return `https://i.pravatar.cc/300?u=${encodeURIComponent(name)}`;
 }
 
 interface SocialSpec {
@@ -142,7 +143,7 @@ const SELLERS: SellerSpec[] = [
     ],
     gigs: [
       { title: 'I will make a cinematic cricket player edit with your brand', category: 'Cricket', subcategory: 'Edits', platform: 'INSTAGRAM', tags: ['cricket', 'edit', 'reel', 'cinematic'], description: 'A cinematic 30–45s reel featuring your brand alongside trending cricket moments. Trending audio, captions, and your CTA sticker.', basePriceUsd: 90 },
-      { title: 'I will post a match-day vlog featuring your product', category: 'Cricket', subcategory: 'Vlog', platform: 'YOUTUBE', tags: ['cricket', 'vlog', 'matchday'], description: 'Take my audience to the stadium with your product in hand — authentic placement plus a dedicated talking segment.', basePriceUsd: 160 },
+      { title: 'I will post a match-day vlog featuring your product', category: 'Cricket', subcategory: 'Vlog', platform: 'YOUTUBE', tags: ['cricket', 'vlog', 'matchday'], description: 'Take my audience to the stadium with your product in hand - authentic placement plus a dedicated talking segment.', basePriceUsd: 160 },
       { title: 'I will create 5 cricket meme reels promoting your app', category: 'Cricket', subcategory: 'Memes', platform: 'INSTAGRAM', tags: ['cricket', 'memes', 'reels', 'app'], description: 'Five witty cricket meme reels designed to go viral while subtly promoting your app or service.', basePriceUsd: 110 },
     ],
   },
@@ -411,7 +412,7 @@ async function main() {
               return {
                 tier,
                 title: meta.title,
-                description: `${meta.title} package — ${g.subcategory ?? g.category}.`,
+                description: `${meta.title} package - ${g.subcategory ?? g.category}.`,
                 priceCents: Math.round(base * meta.mult),
                 deliveryDays: meta.days,
                 revisions: meta.rev,
@@ -481,7 +482,7 @@ async function main() {
         revisionCount: opts.status === OrderStatus.REVISION_REQUESTED ? 1 : 0,
         deliveredAt: DELIVERED_OR_DONE.includes(opts.status) ? new Date(createdAt.getTime() + 3 * 86_400_000) : null,
         completedAt: opts.status === OrderStatus.COMPLETED ? new Date(createdAt.getTime() + 4 * 86_400_000) : null,
-        deliveryNote: DELIVERED_OR_DONE.includes(opts.status) ? 'Here is the final deliverable — let me know if anything needs tweaking!' : null,
+        deliveryNote: DELIVERED_OR_DONE.includes(opts.status) ? 'Here is the final deliverable - let me know if anything needs tweaking!' : null,
         deliveryFiles: DELIVERED_OR_DONE.includes(opts.status) ? ['/uploads/demo/delivery.mp4'] : [],
         createdAt,
         payment: {
@@ -522,7 +523,7 @@ async function main() {
     return order;
   }
 
-  await makeOrder({ gigIdx: 0, buyer: buyers[0]!, tier: 'STANDARD', status: OrderStatus.COMPLETED, paymentStatus: PaymentStatus.RELEASED, daysAgo: 20, withReview: { rating: 5, comment: 'Outstanding work — the integration felt completely natural and drove real installs. Will book again!' } });
+  await makeOrder({ gigIdx: 0, buyer: buyers[0]!, tier: 'STANDARD', status: OrderStatus.COMPLETED, paymentStatus: PaymentStatus.RELEASED, daysAgo: 20, withReview: { rating: 5, comment: 'Outstanding work - the integration felt completely natural and drove real installs. Will book again!' } });
   await makeOrder({ gigIdx: 4, buyer: buyers[1]!, tier: 'PREMIUM', status: OrderStatus.COMPLETED, paymentStatus: PaymentStatus.RELEASED, daysAgo: 18, withReview: { rating: 5, comment: 'Professional, fast, and the content quality exceeded expectations.' } });
   await makeOrder({ gigIdx: 9, buyer: buyers[3]!, tier: 'BASIC', status: OrderStatus.COMPLETED, paymentStatus: PaymentStatus.RELEASED, daysAgo: 15, withReview: { rating: 4, comment: 'Great reel, minor delay but communication was excellent throughout.' } });
   await makeOrder({ gigIdx: 1, buyer: buyers[2]!, tier: 'STANDARD', status: OrderStatus.IN_PROGRESS, paymentStatus: PaymentStatus.ESCROW_HELD, daysAgo: 4 });
@@ -559,7 +560,7 @@ async function main() {
   });
   const msgs = [
     { sender: convBuyer.id, body: "Hi! Loved your last cricket analysis. Could you feature our app in a video?", contact: false },
-    { sender: convSeller.id, body: 'Thanks! Absolutely — the Growth package would suit this well. What is your target audience?', contact: false },
+    { sender: convSeller.id, body: 'Thanks! Absolutely - the Growth package would suit this well. What is your target audience?', contact: false },
     { sender: convBuyer.id, body: 'Cricket fans 18–34. You can reach me at [contact hidden] if easier.', contact: true },
     { sender: convSeller.id, body: "Let's keep it on CreatorHub so escrow protects us both. I'll send a custom offer today!", contact: false },
   ];
@@ -574,7 +575,7 @@ async function main() {
   await db.pointsLedger.create({ data: { userId: buyer0.id, delta: 500, balanceAfter: buyer0.pointsBalance + 500, reason: PointsReason.REFERRAL_REWARD, memo: 'Referral reward: Lanka Tea Co.' } });
   await db.user.update({ where: { id: buyer0.id }, data: { pointsBalance: { increment: 500 } } });
 
-  // Boosts — one per seller so balances stay consistent
+  // Boosts - one per seller so balances stay consistent
   for (const [i, sel] of sellers.slice(0, 3).entries()) {
     const g = activeGigs.find((x) => x.sellerId === sel.user.id);
     if (!g) continue;

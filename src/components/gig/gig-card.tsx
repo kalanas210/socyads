@@ -13,8 +13,8 @@ import type { GigCardData } from '@/lib/queries/gig-card';
 export function GigCard({ gig }: { gig: GigCardData }) {
   return (
     <Link href={`/gig/${gig.slug}`} className="group block focus-visible:outline-none">
-      <Card className="overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-card group-focus-visible:ring-2 group-focus-visible:ring-ring">
-        <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-secondary to-muted">
+      <Card className="overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-lift group-focus-visible:ring-2 group-focus-visible:ring-ring">
+        <div className="relative aspect-[16/10] overflow-hidden bg-secondary">
           {gig.image ? (
             <Image
               src={gig.image}

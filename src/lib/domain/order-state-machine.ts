@@ -1,7 +1,7 @@
 /**
  * Order / escrow state machine. Pure: takes a state + event (+ context) and
  * returns the next state plus the money-ledger effects to persist. Illegal
- * transitions throw `InvalidTransitionError` — the service layer never has to
+ * transitions throw `InvalidTransitionError` - the service layer never has to
  * re-derive what's allowed.
  *
  * Status flow:

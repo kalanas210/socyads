@@ -1,7 +1,7 @@
 /**
  * Video meetings + scheduling. Uses the VideoProvider adapter (mock/LiveKit).
  * Completing a VERIFICATION meeting that targets a social account upgrades that
- * account to LIVE_VERIFIED (when the public cross-check has also passed) — see
+ * account to LIVE_VERIFIED (when the public cross-check has also passed) - see
  * domain/verification.resolveTier.
  */
 import { db } from '@/lib/db';

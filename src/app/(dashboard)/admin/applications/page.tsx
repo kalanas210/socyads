@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { initials } from '@/lib/utils';
+import { strArray } from '@/lib/json';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,7 @@ export default async function AdminApplicationsPage() {
               </Avatar>
               <div>
                 <p className="font-semibold">{a.user.name}</p>
-                <p className="text-sm text-muted-foreground">{a.professionalTitle || '—'}</p>
+                <p className="text-sm text-muted-foreground">{a.professionalTitle || 'Not set'}</p>
                 <p className="text-xs text-muted-foreground">
                   {a.user.email} · {a.location ?? 'no location'}
                 </p>
@@ -41,7 +42,7 @@ export default async function AdminApplicationsPage() {
           {a.bio && <p className="mt-3 text-sm text-muted-foreground">{a.bio}</p>}
 
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {a.categories.map((c) => (
+            {strArray(a.categories).map((c) => (
               <Badge key={c} variant="muted">
                 {c}
               </Badge>

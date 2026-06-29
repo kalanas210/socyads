@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import { strArray } from '@/lib/json';
 import { OrderStatus, LedgerKind, GigStatus, ApplicationStatus } from '@prisma/client';
 
 const recentInclude = {
@@ -6,6 +7,11 @@ const recentInclude = {
   buyer: { select: { id: true, name: true, avatarUrl: true } },
   seller: { select: { id: true, name: true, avatarUrl: true } },
 } as const;
+
+// `gig.images` is a Json column; coerce to string[] for the OrderList shape.
+function withGigImages<T extends { gig: { images: unknown } }>(rows: T[]) {
+  return rows.map((o) => ({ ...o, gig: { ...o.gig, images: strArray(o.gig.images) } }));
+}
 
 const ACTIVE_STATUSES: OrderStatus[] = [
   OrderStatus.PENDING_REQUIREMENTS,
@@ -22,7 +28,7 @@ export async function buyerDashboard(userId: string) {
     db.order.findMany({ where: { buyerId: userId }, orderBy: { createdAt: 'desc' }, take: 6, include: recentInclude }),
     db.favorite.count({ where: { userId } }),
   ]);
-  return { active, completed, spentCents: spent._sum.amountCents ?? 0, recent, favorites };
+  return { active, completed, spentCents: spent._sum.amountCents ?? 0, recent: withGigImages(recent), favorites };
 }
 
 export async function sellerDashboard(userId: string) {
@@ -33,7 +39,7 @@ export async function sellerDashboard(userId: string) {
     db.order.count({ where: { sellerId: userId, status: { in: ACTIVE_STATUSES } } }),
     db.order.findMany({ where: { sellerId: userId }, orderBy: { createdAt: 'desc' }, take: 6, include: recentInclude }),
   ]);
-  return { profile, activeGigs, pending, inProgress, recent };
+  return { profile, activeGigs, pending, inProgress, recent: withGigImages(recent) };
 }
 
 export async function adminSummary() {

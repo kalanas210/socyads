@@ -29,7 +29,7 @@ export function ResetForm() {
   const onSubmit = handleSubmit(async (data) => {
     try {
       await postJson('/api/auth/reset-password', { token, password: data.password });
-      toast.success('Password updated — please log in');
+      toast.success('Password updated, please log in');
       router.push('/login');
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Could not reset password');

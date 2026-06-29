@@ -1,7 +1,10 @@
 import Link from 'next/link';
-import { Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+/**
+ * Wordmark: a compact amber monogram tile + a lowercase Fraunces wordmark.
+ * No sparkle/AI iconography; the mark is a plain letterform for restraint.
+ */
 export function Logo({
   className,
   href = '/',
@@ -14,14 +17,15 @@ export function Logo({
   return (
     <Link
       href={href}
-      className={cn('inline-flex items-center gap-2 font-display text-lg font-extrabold tracking-tight', className)}
+      className={cn('group inline-flex items-center gap-2.5', className)}
+      aria-label="CreatorHub home"
     >
-      <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-brand to-primary text-primary-foreground shadow-soft">
-        <Sparkles className="size-4" />
+      <span className="grid size-7 place-items-center rounded-[7px] bg-primary font-display text-[15px] font-semibold leading-none text-primary-foreground">
+        c
       </span>
       {showText && (
-        <span>
-          Creator<span className="text-primary">Hub</span>
+        <span className="font-display text-[19px] font-medium leading-none tracking-tight">
+          creator<span className="text-muted-foreground transition-colors group-hover:text-foreground">hub</span>
         </span>
       )}
     </Link>

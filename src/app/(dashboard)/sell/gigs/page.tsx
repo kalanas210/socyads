@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { formatMoney } from '@/lib/money';
 import { env } from '@/lib/env';
+import { strArray } from '@/lib/json';
 
 export const metadata: Metadata = { title: 'My gigs' };
 export const dynamic = 'force-dynamic';
@@ -47,11 +48,12 @@ export default async function SellerGigsPage() {
         <div className="space-y-3">
           {gigs.map((g) => {
             const fromPrice = g.packages.length ? Math.min(...g.packages.map((p) => p.priceCents)) : 0;
+            const imgs = strArray(g.images);
             return (
               <Card key={g.id} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
                 <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-secondary">
-                  {g.images[0] ? (
-                    <Image src={g.images[0]} alt="" fill className="object-cover" sizes="64px" />
+                  {imgs[0] ? (
+                    <Image src={imgs[0]} alt="" fill className="object-cover" sizes="64px" />
                   ) : (
                     <div className="grid h-full place-items-center">
                       <PlatformIcon platform={g.platform} colored={false} className="size-6" />
@@ -70,7 +72,7 @@ export default async function SellerGigsPage() {
                     <GigStatusBadge status={g.status} />
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1"><Star className="size-3 fill-warning text-warning" /> {g.rating > 0 ? g.rating.toFixed(1) : '—'} ({g.reviewCount})</span>
+                    <span className="inline-flex items-center gap-1"><Star className="size-3 fill-warning text-warning" /> {g.rating > 0 ? g.rating.toFixed(1) : '-'} ({g.reviewCount})</span>
                     <span className="inline-flex items-center gap-1"><Eye className="size-3" /> {g.views}</span>
                     <span className="inline-flex items-center gap-1"><ShoppingBag className="size-3" /> {g._count.orders} orders</span>
                     <span>From {formatMoney(fromPrice)}</span>

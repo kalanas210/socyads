@@ -1,5 +1,5 @@
 /**
- * PayHere (Sri Lanka) — hosted checkout via form POST + server-to-server notify
+ * PayHere (Sri Lanka) - hosted checkout via form POST + server-to-server notify
  * (IPN). Docs: https://support.payhere.lk/api-&-mobile-sdk/checkout-api
  *
  * Checkout hash:   UPPER(md5(merchant_id + order_id + amount + currency + UPPER(md5(merchant_secret))))

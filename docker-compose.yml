@@ -1,26 +1,28 @@
-# Canonical local dev database: PostgreSQL 16 + pgvector.
+# Canonical local dev database: MySQL 8.
 # Usage:
-#   docker compose up -d db
-#   # set DATABASE_URL to port 5432 (see .env.example), then:
-#   pnpm setup        # generate + db push + seed
+#   docker compose up -d db     (or: pnpm dev:db:up)
+#   pnpm setup                  # prisma generate + db push + seed
 services:
   db:
-    image: pgvector/pgvector:pg16
+    image: mysql:8.4
     container_name: creatorhub-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: creatorhub
-      POSTGRES_PASSWORD: creatorhub
-      POSTGRES_DB: creatorhub
+      MYSQL_DATABASE: creatorhub
+      MYSQL_USER: creatorhub
+      MYSQL_PASSWORD: creatorhub
+      MYSQL_ROOT_PASSWORD: creatorhub
+    # Host port 3307 (not 3306) so it never collides with a native MySQL
+    # that may already be running on the default 3306.
     ports:
-      - '5432:5432'
+      - '3307:3306'
     volumes:
-      - creatorhub_pgdata:/var/lib/postgresql/data
+      - creatorhub_mysqldata:/var/lib/mysql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U creatorhub -d creatorhub']
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-u', 'creatorhub', '-pcreatorhub']
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 15
 
 volumes:
-  creatorhub_pgdata:
+  creatorhub_mysqldata:

@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatMoney } from '@/lib/money';
+import { strArray } from '@/lib/json';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,12 +22,13 @@ export default async function AdminGigsPage() {
     <div className="space-y-4">
       {gigs.map((g) => {
         const fromPrice = g.packages.length ? Math.min(...g.packages.map((p) => p.priceCents)) : 0;
+        const imgs = strArray(g.images);
         return (
           <Card key={g.id} className="p-5">
             <div className="flex flex-col gap-4 sm:flex-row">
               <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-lg bg-secondary sm:w-40">
-                {g.images[0] ? (
-                  <Image src={g.images[0]} alt="" fill className="object-cover" sizes="160px" />
+                {imgs[0] ? (
+                  <Image src={imgs[0]} alt="" fill className="object-cover" sizes="160px" />
                 ) : (
                   <div className="grid h-full place-items-center">
                     <PlatformIcon platform={g.platform} colored={false} className="size-8" />

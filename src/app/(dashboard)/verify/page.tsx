@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatCompact } from '@/lib/utils';
+import { strArray } from '@/lib/json';
 
 export const metadata: Metadata = { title: 'Verification' };
 export const dynamic = 'force-dynamic';
@@ -93,7 +94,8 @@ export default async function VerifyPage() {
                     <p className="text-xs text-muted-foreground">
                       {formatCompact(a.verifiedFollowers ?? a.claimedFollowers)}{' '}
                       {a.verifiedFollowers ? 'verified' : 'claimed'} followers
-                      {a.proofScreenshotUrls.length > 0 && ` · ${a.proofScreenshotUrls.length} screenshot(s)`}
+                      {strArray(a.proofScreenshotUrls).length > 0 &&
+                        ` · ${strArray(a.proofScreenshotUrls).length} screenshot(s)`}
                     </p>
                   </div>
                   <VerificationBadge tier={a.verificationTier} />

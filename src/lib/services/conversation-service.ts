@@ -1,6 +1,6 @@
 /**
  * Conversations + messaging. Outgoing message bodies are contact-masked
- * (domain/contact-mask) before persistence — the raw text is never stored, only
+ * (domain/contact-mask) before persistence - the raw text is never stored, only
  * a `rawHadContact` moderation flag. Realtime fan-out is best-effort.
  */
 import { db } from '@/lib/db';

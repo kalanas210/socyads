@@ -2,10 +2,10 @@
  * Creator verification logic (pure).
  *
  * Tiers (see DECISIONS D-034):
- *   API_VERIFIED  — metrics pulled live from the platform API (YouTube/Google OAuth)
- *   LIVE_VERIFIED — claimed metrics confirmed in a meeting screen-share AND the
+ *   API_VERIFIED  - metrics pulled live from the platform API (YouTube/Google OAuth)
+ *   LIVE_VERIFIED - claimed metrics confirmed in a meeting screen-share AND the
  *                   public follower cross-check passes
- *   SELF_REPORTED — screenshots / unconfirmed
+ *   SELF_REPORTED - screenshots / unconfirmed
  */
 import { VerificationTier } from '@prisma/client';
 

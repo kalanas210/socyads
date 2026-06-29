@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </h2>
           <ul className="space-y-4 text-sm text-background/80">
             {[
-              { icon: BadgeCheck, t: 'Verified audiences', d: 'API, live, and self-reported tiers — always transparent.' },
+              { icon: BadgeCheck, t: 'Verified audiences', d: 'API, live, and self-reported tiers, always transparent.' },
               { icon: Lock, t: 'Escrow protection', d: 'Funds released only when you approve the work.' },
               { icon: Sparkles, t: 'AI matching', d: 'Describe your campaign; get the best-fit creators instantly.' },
             ].map((f) => (

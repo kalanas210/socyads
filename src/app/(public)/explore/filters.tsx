@@ -17,10 +17,19 @@ import {
 import { cn } from '@/lib/utils';
 
 const TIERS = [
-  { value: 'API_VERIFIED', label: 'API-verified' },
-  { value: 'LIVE_VERIFIED', label: 'Live-verified' },
-  { value: 'SELF_REPORTED', label: 'Self-reported' },
+  { value: 'API_VERIFIED', label: 'API verified' },
+  { value: 'LIVE_VERIFIED', label: 'Live verified' },
+  { value: 'SELF_REPORTED', label: 'Self reported' },
 ];
+
+/** Small uppercase label that heads each filter group, mirroring the Eyebrow rhythm. */
+function GroupLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+      {children}
+    </p>
+  );
+}
 
 function useSetParam() {
   const router = useRouter();
@@ -53,8 +62,10 @@ function Pill({
     <button
       onClick={onClick}
       className={cn(
-        'rounded-full border px-3 py-1 text-xs font-medium transition',
-        active ? 'border-primary bg-primary/10 text-primary' : 'hover:border-primary/40',
+        'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
+        active
+          ? 'border-primary/50 bg-primary/10 text-primary'
+          : 'border-border text-foreground/80 hover:border-foreground/30 hover:text-foreground',
       )}
     >
       {children}
@@ -74,90 +85,92 @@ export function ExploreFilters() {
   const hasFilters = category || platform || tier || sp.get('minPrice') || sp.get('maxPrice') || sp.get('q');
 
   return (
-    <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-sm font-semibold">Filters</h2>
+    <aside className="lg:sticky lg:top-24 lg:self-start">
+      <div className="flex items-baseline justify-between border-b border-border/70 pb-4">
+        <h2 className="font-display text-lg font-medium tracking-tight">Refine</h2>
         {hasFilters && (
           <button
             onClick={() => setParam({ category: null, platform: null, tier: null, minPrice: null, maxPrice: null, q: null })}
-            className="text-xs font-medium text-primary hover:underline"
+            className="text-xs font-medium text-primary transition-colors hover:text-primary/80 hover:underline"
           >
             Clear all
           </button>
         )}
       </div>
 
-      <div>
-        <p className="mb-2 text-xs font-medium text-muted-foreground">Platform</p>
-        <div className="flex flex-wrap gap-1.5">
-          <Pill active={!platform} onClick={() => setParam({ platform: null })}>
-            All
-          </Pill>
-          {PLATFORMS.map((p) => (
-            <Pill key={p} active={platform === p} onClick={() => setParam({ platform: p })}>
-              {PLATFORM_LABEL[p]}
+      <div className="divide-y divide-border/70">
+        <div className="py-6">
+          <GroupLabel>Platform</GroupLabel>
+          <div className="flex flex-wrap gap-2">
+            <Pill active={!platform} onClick={() => setParam({ platform: null })}>
+              All
             </Pill>
-          ))}
+            {PLATFORMS.map((p) => (
+              <Pill key={p} active={platform === p} onClick={() => setParam({ platform: p })}>
+                {PLATFORM_LABEL[p]}
+              </Pill>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div>
-        <p className="mb-2 text-xs font-medium text-muted-foreground">Verification</p>
-        <div className="flex flex-wrap gap-1.5">
-          <Pill active={!tier} onClick={() => setParam({ tier: null })}>
-            Any
-          </Pill>
-          {TIERS.map((t) => (
-            <Pill key={t.value} active={tier === t.value} onClick={() => setParam({ tier: t.value })}>
-              {t.label}
+        <div className="py-6">
+          <GroupLabel>Verification</GroupLabel>
+          <div className="flex flex-wrap gap-2">
+            <Pill active={!tier} onClick={() => setParam({ tier: null })}>
+              Any
             </Pill>
-          ))}
+            {TIERS.map((t) => (
+              <Pill key={t.value} active={tier === t.value} onClick={() => setParam({ tier: t.value })}>
+                {t.label}
+              </Pill>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div>
-        <p className="mb-2 text-xs font-medium text-muted-foreground">Category</p>
-        <div className="flex flex-wrap gap-1.5">
-          <Pill active={!category} onClick={() => setParam({ category: null })}>
-            All
-          </Pill>
-          {CATEGORIES.map((c) => (
-            <Pill key={c} active={category === c} onClick={() => setParam({ category: c })}>
-              {c}
+        <div className="py-6">
+          <GroupLabel>Category</GroupLabel>
+          <div className="flex flex-wrap gap-2">
+            <Pill active={!category} onClick={() => setParam({ category: null })}>
+              All
             </Pill>
-          ))}
+            {CATEGORIES.map((c) => (
+              <Pill key={c} active={category === c} onClick={() => setParam({ category: c })}>
+                {c}
+              </Pill>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div>
-        <p className="mb-2 text-xs font-medium text-muted-foreground">Budget (USD)</p>
-        <div className="flex items-center gap-2">
-          <Input
-            type="number"
-            min={0}
-            placeholder="Min"
-            value={min}
-            onChange={(e) => setMin(e.target.value)}
-            className="h-9"
-          />
-          <span className="text-muted-foreground">–</span>
-          <Input
-            type="number"
-            min={0}
-            placeholder="Max"
-            value={max}
-            onChange={(e) => setMax(e.target.value)}
-            className="h-9"
-          />
+        <div className="py-6">
+          <GroupLabel>Budget (USD)</GroupLabel>
+          <div className="flex items-center gap-2">
+            <Input
+              type="number"
+              min={0}
+              placeholder="Min"
+              value={min}
+              onChange={(e) => setMin(e.target.value)}
+              className="h-9"
+            />
+            <span className="text-sm text-muted-foreground">to</span>
+            <Input
+              type="number"
+              min={0}
+              placeholder="Max"
+              value={max}
+              onChange={(e) => setMax(e.target.value)}
+              className="h-9"
+            />
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="mt-3 w-full"
+            onClick={() => setParam({ minPrice: min || null, maxPrice: max || null })}
+          >
+            Apply budget
+          </Button>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          className="mt-2 w-full"
-          onClick={() => setParam({ minPrice: min || null, maxPrice: max || null })}
-        >
-          Apply budget
-        </Button>
       </div>
     </aside>
   );
@@ -167,13 +180,15 @@ export function SortSelect() {
   const sp = useSearchParams();
   const setParam = useSetParam();
   return (
-    <div className="flex items-center gap-2">
-      <Label className="text-xs text-muted-foreground">Sort</Label>
+    <div className="flex items-center gap-2.5">
+      <Label className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+        Sort
+      </Label>
       <Select
         value={sp.get('sort') ?? 'relevance'}
         onValueChange={(v) => setParam({ sort: v === 'relevance' ? null : v })}
       >
-        <SelectTrigger className="h-9 w-[150px]">
+        <SelectTrigger className="h-9 w-[160px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

@@ -9,6 +9,7 @@ import { randomCode } from '@/lib/ids';
 import { getAiProvider } from '@/lib/adapters/ai';
 import { getVectorStore } from '@/lib/adapters/vector';
 import { gigCardSelect, toGigCardData, type GigCardData } from '@/lib/queries/gig-card';
+import { strArray } from '@/lib/json';
 import { errors } from '@/server/errors';
 import { GigStatus, Prisma, VerificationTier, type Platform, type PackageTier } from '@prisma/client';
 
@@ -36,11 +37,13 @@ function buildWhere(p: GigListParams): Prisma.GigWhereInput {
   if (p.category) where.category = p.category;
   if (p.platform) where.platform = p.platform;
   if (p.q) {
+    // MySQL collations are case-insensitive, so `contains` needs no `mode`.
+    // `tags` is a Json array column, queried with Prisma's `array_contains`.
     where.OR = [
-      { title: { contains: p.q, mode: 'insensitive' } },
-      { description: { contains: p.q, mode: 'insensitive' } },
-      { tags: { has: p.q.toLowerCase() } },
-      { category: { contains: p.q, mode: 'insensitive' } },
+      { title: { contains: p.q } },
+      { description: { contains: p.q } },
+      { tags: { array_contains: p.q.toLowerCase() } },
+      { category: { contains: p.q } },
     ];
   }
   if (p.minPriceCents != null || p.maxPriceCents != null) {
@@ -171,7 +174,7 @@ export async function listCreators(category?: string) {
   const profiles = await db.sellerProfile.findMany({
     where: {
       applicationStatus: 'APPROVED',
-      ...(category ? { categories: { has: category } } : {}),
+      ...(category ? { categories: { array_contains: category } } : {}),
       user: { isActive: true },
     },
     orderBy: [{ rating: 'desc' }, { completedOrders: 'desc' }],
@@ -251,7 +254,7 @@ export async function indexGigEmbedding(gigId: string): Promise<void> {
     select: { title: true, description: true, tags: true, category: true, platform: true },
   });
   if (!gig) return;
-  const content = `${gig.title} ${gig.description} ${gig.tags.join(' ')} ${gig.category} ${gig.platform}`;
+  const content = `${gig.title} ${gig.description} ${strArray(gig.tags).join(' ')} ${gig.category} ${gig.platform}`;
   const [vector] = await getAiProvider().embed([content]);
   if (vector) await getVectorStore().upsert(gigId, vector, env.AI_PROVIDER, content);
 }

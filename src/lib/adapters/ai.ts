@@ -108,7 +108,7 @@ class MockAiProvider implements AiProvider {
       return { text: `I couldn't find a strong match for “${query}”. Try widening your budget or platform.`, tokens: 0 };
     }
     const top = gigs.slice(0, 3);
-    const lines = top.map((g, i) => `${i + 1}. ${g.title} — ${g.platform}, from ${g.priceLabel}`);
+    const lines = top.map((g, i) => `${i + 1}. ${g.title} - ${g.platform}, from ${g.priceLabel}`);
     return {
       text: `Based on “${query}”, here are creators that fit best:\n${lines.join('\n')}\n\nThese rank highest for relevance${top[0] ? ` (top pick: ${top[0].title})` : ''}. Open any gig to compare packages and verified audience numbers.`,
       tokens: 0,
@@ -119,7 +119,7 @@ class MockAiProvider implements AiProvider {
     const templates: Record<string, string> = {
       'campaign-plan': `Campaign plan for: ${prompt}\n\n1. Objective & KPIs (reach, engagement, conversions)\n2. Creator mix: 1 hero (API-verified) + 3 micro creators\n3. Deliverables: 1 long-form + 3 shorts + 5 stories\n4. Timeline: 4 weeks (brief → produce → publish → report)\n5. Budget split: 60% hero / 40% micro\n6. Tracking: unique promo codes + UTM links`,
       brief: `Creative brief: ${prompt}\n\n• Hook (first 3s): lead with the problem\n• Key messages: 3 bullet benefits\n• Tone: authentic, energetic\n• Must-include: brand handle + CTA\n• Don'ts: no competitor mentions\n• Deliverable specs: 9:16, 30–45s, captions on`,
-      outreach: `Outreach message: Hi {{creator}}, we love your ${prompt} content! We'd like to collaborate on a sponsored piece. Budget is flexible and we'll work around your style. Interested? — The CreatorHub Team`,
+      outreach: `Outreach message: Hi {{creator}}, we love your ${prompt} content! We'd like to collaborate on a sponsored piece. Budget is flexible and we'll work around your style. Interested? - The CreatorHub Team`,
     };
     return { text: templates[feature] ?? `(${feature}) ${prompt}`, tokens: 0 };
   }

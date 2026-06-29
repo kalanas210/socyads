@@ -10,7 +10,7 @@ import {
   Settings,
   ShieldCheck,
   LogOut,
-  Sparkles,
+  Megaphone,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -87,7 +87,7 @@ export function UserMenu({ user }: { user: MenuUser }) {
         {user.role === 'SELLER' && (
           <DropdownMenuItem asChild>
             <Link href="/sell/gigs">
-              <Sparkles /> My gigs
+              <Megaphone /> My gigs
             </Link>
           </DropdownMenuItem>
         )}

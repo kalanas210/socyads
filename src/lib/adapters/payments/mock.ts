@@ -1,7 +1,7 @@
 /**
  * Fully-working dev payment provider. `createCheckout` returns an internal
  * checkout page URL; the user confirms there, and the server signs a webhook
- * event with HMAC-SHA256 and posts it to /api/payments/webhook/mock — so the
+ * event with HMAC-SHA256 and posts it to /api/payments/webhook/mock - so the
  * exact signature-verification + idempotency path used by real gateways runs in
  * dev too.
  */

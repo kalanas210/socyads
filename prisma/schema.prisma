@@ -1,7 +1,15 @@
-// CreatorHub — data model. PostgreSQL via Prisma.
+// CreatorHub data model. MySQL 8 via Prisma.
 // Money is stored as integer minor units (cents). Points are integers.
-// Embeddings use Float[] (plain-Postgres compatible); production may add a
-// pgvector `vector` column via raw migration (see DECISIONS D-022, VectorStore).
+//
+// MySQL notes (vs the old PostgreSQL schema):
+//  - MySQL/Prisma has no scalar lists. Former String[]/Float[] columns are now
+//    `Json` and read back through helpers in `src/lib/serialize.ts`
+//    (`strArray`/`numArray`). Prisma accepts a JS array as Json input, so writes
+//    are unchanged; only reads coerce the JsonValue back to a typed array.
+//  - Long free-text fields use `@db.Text`. MySQL cannot put a DEFAULT on TEXT,
+//    so fields that need an empty-string default use a wide `@db.VarChar` instead.
+//  - Embeddings live in `GigEmbedding.vector` (Json). Cosine top-K runs in-app
+//    (see src/lib/domain/vector + adapters/vector). There is no pgvector backend.
 
 generator client {
   provider      = "prisma-client-js"
@@ -9,7 +17,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -149,7 +157,7 @@ model User {
   passwordHash  String?
   googleId      String?   @unique
   name          String
-  avatarUrl     String?
+  avatarUrl     String?   @db.Text
   role          Role      @default(BUYER)
   isActive      Boolean   @default(true)
   pointsBalance Int       @default(0)
@@ -188,10 +196,10 @@ model SellerProfile {
   id                 String            @id @default(cuid())
   userId             String            @unique
   professionalTitle  String
-  bio                String            @default("")
+  bio                String            @default("") @db.VarChar(2000)
   location           String?
-  skills             String[]          @default([])
-  categories         String[]          @default([])
+  skills             Json?
+  categories         Json?
   websiteUrl         String?
   rating             Float             @default(0)
   ratingCount        Int               @default(0)
@@ -201,9 +209,9 @@ model SellerProfile {
   appliedAt          DateTime?
   reviewedAt         DateTime?
   reviewedById       String?
-  rejectionReason    String?
-  kycIdDocUrl        String?
-  kycAddressProofUrl String?
+  rejectionReason    String?           @db.Text
+  kycIdDocUrl        String?           @db.Text
+  kycAddressProofUrl String?           @db.Text
   kycStatus          KycStatus         @default(NOT_SUBMITTED)
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
@@ -219,7 +227,7 @@ model SocialAccount {
   sellerProfileId     String
   platform            Platform
   handle              String
-  profileUrl          String
+  profileUrl          String           @db.Text
   claimedFollowers    Int              @default(0)
   verificationTier    VerificationTier @default(SELF_REPORTED)
   verifiedFollowers   Int?
@@ -228,7 +236,7 @@ model SocialAccount {
   publicCheckPassed   Boolean?
   publicCheckFetched  Int?
   publicCheckRatio    Float?
-  proofScreenshotUrls String[]         @default([])
+  proofScreenshotUrls Json?
   oauthRef            String?
   meetingId           String?
   verifiedAt          DateTime?
@@ -249,18 +257,18 @@ model Gig {
   category     String
   subcategory  String?
   platform     Platform
-  tags         String[]  @default([])
-  description  String
-  requirements String    @default("")
+  tags         Json?
+  description  String    @db.Text
+  requirements String    @default("") @db.VarChar(4000)
   status       GigStatus @default(DRAFT)
-  images       String[]  @default([])
-  videoUrl     String?
+  images       Json?
+  videoUrl     String?   @db.Text
   views        Int       @default(0)
   clicks       Int       @default(0)
   orderCount   Int       @default(0)
   rating       Float     @default(0)
   reviewCount  Int       @default(0)
-  deniedReason String?
+  deniedReason String?   @db.Text
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -282,11 +290,11 @@ model GigPackage {
   gigId        String
   tier         PackageTier
   title        String
-  description  String
+  description  String      @db.Text
   priceCents   Int
   deliveryDays Int
   revisions    Int
-  features     String[]    @default([])
+  features     Json?
 
   gig Gig @relation(fields: [gigId], references: [id], onDelete: Cascade)
 
@@ -300,15 +308,15 @@ model Order {
   packageTier         PackageTier
   buyerId             String
   sellerId            String
-  requirements        String?
+  requirements        String?       @db.Text
   status              OrderStatus   @default(PENDING_REQUIREMENTS)
   paymentStatus       PaymentStatus @default(UNPAID)
   amountCents         Int
   commissionCents     Int           @default(0)
   sellerEarningsCents Int           @default(0)
   currency            String        @default("USD")
-  deliveryNote        String?
-  deliveryFiles       String[]      @default([])
+  deliveryNote        String?       @db.Text
+  deliveryFiles       Json?
   revisionCount       Int           @default(0)
   maxRevisions        Int           @default(0)
   dueAt               DateTime?
@@ -316,7 +324,7 @@ model Order {
   completedAt         DateTime?
   cancelledAt         DateTime?
   disputedAt          DateTime?
-  disputeReason       String?
+  disputeReason       String?       @db.Text
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
@@ -336,7 +344,7 @@ model Order {
 model RevisionRequest {
   id        String   @id @default(cuid())
   orderId   String
-  message   String
+  message   String   @db.Text
   createdAt DateTime @default(now())
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -349,13 +357,13 @@ model Payment {
   orderId           String       @unique
   provider          String
   providerRef       String?
-  checkoutUrl       String?
+  checkoutUrl       String?      @db.Text
   amountCents       Int
   currency          String       @default("USD")
   state             PaymentState @default(CREATED)
   payoutRef         String?
   rawEvents         Json?
-  processedEventIds String[]     @default([])
+  processedEventIds Json?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
@@ -402,9 +410,9 @@ model Message {
   id             String    @id @default(cuid())
   conversationId String
   senderId       String
-  body           String
+  body           String    @db.Text
   rawHadContact  Boolean   @default(false)
-  attachments    String[]  @default([])
+  attachments    Json?
   readAt         DateTime?
   createdAt      DateTime  @default(now())
 
@@ -421,11 +429,11 @@ model Meeting {
   scheduledAt     DateTime
   durationMins    Int            @default(30)
   roomId          String?
-  joinUrl         String?
+  joinUrl         String?        @db.Text
   purpose         MeetingPurpose @default(GENERAL)
   status          MeetingStatus  @default(SCHEDULED)
   socialAccountId String?
-  notes           String?
+  notes           String?        @db.Text
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
@@ -455,7 +463,7 @@ model Review {
   targetId  String
   gigId     String
   rating    Int
-  comment   String
+  comment   String   @db.Text
   createdAt DateTime @default(now())
 
   order  Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -517,9 +525,9 @@ model Boost {
 model GigEmbedding {
   id        String   @id @default(cuid())
   gigId     String   @unique
-  vector    Float[]
+  vector    Json
   model     String
-  content   String
+  content   String   @db.Text
   updatedAt DateTime @updatedAt
 
   gig Gig @relation(fields: [gigId], references: [id], onDelete: Cascade)
@@ -556,8 +564,8 @@ model Notification {
   userId    String
   kind      NotificationKind
   title     String
-  body      String
-  href      String?
+  body      String           @db.Text
+  href      String?          @db.Text
   readAt    DateTime?
   createdAt DateTime         @default(now())
 

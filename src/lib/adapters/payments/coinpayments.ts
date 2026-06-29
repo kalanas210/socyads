@@ -1,5 +1,5 @@
 /**
- * CoinPayments (crypto) — create_transaction API + IPN webhooks.
+ * CoinPayments (crypto) - create_transaction API + IPN webhooks.
  * Docs: https://www.coinpayments.net/apidoc  /  https://www.coinpayments.net/merchant-tools-ipn
  *
  * API auth: header `HMAC` = HMAC-SHA512(postBody, PRIVATE_KEY) hex.

@@ -43,3 +43,7 @@ export function postJson<T>(url: string, body?: unknown): Promise<T> {
 export function patchJson<T>(url: string, body?: unknown): Promise<T> {
   return apiFetch<T>(url, { method: 'PATCH', body: body ? JSON.stringify(body) : undefined });
 }
+
+export function del<T>(url: string): Promise<T> {
+  return apiFetch<T>(url, { method: 'DELETE' });
+}

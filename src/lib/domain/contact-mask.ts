@@ -1,7 +1,7 @@
 /**
  * Contact-info masking for chat (Fiverr-style anti-leakage). Redacts emails,
  * phone numbers, URLs, and @handles so buyers/sellers can't trivially move the
- * deal off-platform. Pure module — the original text is never persisted (only a
+ * deal off-platform. Pure module - the original text is never persisted (only a
  * `hadContact` flag is stored as a moderation signal). See DECISIONS D-035.
  */
 

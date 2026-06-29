@@ -14,6 +14,7 @@ import {
   NotificationKind,
   OrderStatus,
   PointsReason,
+  Role,
 } from '@prisma/client';
 
 export async function listApplications(status: ApplicationStatus = ApplicationStatus.PENDING) {
@@ -90,7 +91,7 @@ export async function moderateGig(gigId: string, decision: 'APPROVE' | 'DENY', r
 export async function listUsers(query?: string) {
   return db.user.findMany({
     where: query
-      ? { OR: [{ name: { contains: query, mode: 'insensitive' } }, { email: { contains: query, mode: 'insensitive' } }] }
+      ? { OR: [{ name: { contains: query } }, { email: { contains: query } }] }
       : undefined,
     orderBy: { createdAt: 'desc' },
     take: 100,
@@ -123,4 +124,86 @@ export async function adjustPoints(userId: string, delta: number, memo: string) 
   await grantPoints(db, userId, delta, PointsReason.ADMIN_ADJUST, { memo });
   await notify(db, userId, NotificationKind.SYSTEM, 'Points adjusted', `An admin adjusted your balance by ${delta > 0 ? '+' : ''}${delta} points.`, '/points');
   return db.user.findUnique({ where: { id: userId }, select: { pointsBalance: true } });
+}
+
+/**
+ * Hard-delete a gig and everything that depends on it. Several relations restrict
+ * (orders, reviews) rather than cascade, so dependents are cleared in FK-safe
+ * order inside a transaction. Used to remove demo/dummy content from the admin
+ * panel so it can be replaced with real listings.
+ */
+export async function deleteGig(gigId: string) {
+  const gig = await db.gig.findUnique({ where: { id: gigId }, select: { id: true } });
+  if (!gig) throw errors.notFound('Gig not found');
+
+  await db.$transaction(async (tx) => {
+    const orders = await tx.order.findMany({ where: { gigId }, select: { id: true } });
+    const orderIds = orders.map((o) => o.id);
+    if (orderIds.length) {
+      await tx.conversation.deleteMany({ where: { orderId: { in: orderIds } } });
+      await tx.ledgerEntry.deleteMany({ where: { orderId: { in: orderIds } } });
+    }
+    await tx.review.deleteMany({
+      where: { OR: [{ gigId }, ...(orderIds.length ? [{ orderId: { in: orderIds } }] : [])] },
+    });
+    if (orderIds.length) await tx.order.deleteMany({ where: { id: { in: orderIds } } });
+    // Gig cascade removes packages, embedding, boosts, and favorites.
+    await tx.gig.delete({ where: { id: gigId } });
+  });
+
+  return { id: gigId, deleted: true };
+}
+
+/**
+ * Hard-delete a user (creator or buyer) and their entire footprint: gigs, orders,
+ * reviews, conversations, meetings, ledger, and (via cascade) profile, points,
+ * notifications, etc. Refuses to delete an admin account. For removing demo data.
+ */
+export async function deleteUser(userId: string) {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true } });
+  if (!user) throw errors.notFound('User not found');
+  if (user.role === Role.ADMIN) throw errors.badRequest('Admin accounts cannot be deleted here');
+
+  await db.$transaction(async (tx) => {
+    const gigs = await tx.gig.findMany({ where: { sellerId: userId }, select: { id: true } });
+    const gigIds = gigs.map((g) => g.id);
+    const orders = await tx.order.findMany({
+      where: { OR: [{ buyerId: userId }, { sellerId: userId }, ...(gigIds.length ? [{ gigId: { in: gigIds } }] : [])] },
+      select: { id: true },
+    });
+    const orderIds = orders.map((o) => o.id);
+
+    // Conversations (and, by cascade, their messages) touching this user or order.
+    await tx.conversation.deleteMany({
+      where: {
+        OR: [
+          { participantAId: userId },
+          { participantBId: userId },
+          ...(orderIds.length ? [{ orderId: { in: orderIds } }] : []),
+        ],
+      },
+    });
+    await tx.ledgerEntry.deleteMany({
+      where: { OR: [{ userId }, ...(orderIds.length ? [{ orderId: { in: orderIds } }] : [])] },
+    });
+    await tx.review.deleteMany({
+      where: {
+        OR: [
+          { authorId: userId },
+          { targetId: userId },
+          ...(gigIds.length ? [{ gigId: { in: gigIds } }] : []),
+          ...(orderIds.length ? [{ orderId: { in: orderIds } }] : []),
+        ],
+      },
+    });
+    if (orderIds.length) await tx.order.deleteMany({ where: { id: { in: orderIds } } });
+    await tx.meeting.deleteMany({ where: { OR: [{ buyerId: userId }, { sellerId: userId }] } });
+    await tx.referral.deleteMany({ where: { OR: [{ referrerId: userId }, { referredUserId: userId }] } });
+    // User cascade removes seller profile + social accounts, gigs (+packages,
+    // embedding, boosts, favorites), points ledger, ai usage/quota, notifications,
+    // favorites, availability, and password resets.
+    await tx.user.delete({ where: { id: userId } });
+  });
+
+  return { id: userId, deleted: true };
 }

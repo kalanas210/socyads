@@ -1,4 +1,4 @@
-# CreatorHub — Architecture & Build Plan
+# CreatorHub - Architecture & Build Plan
 
 > Production-grade, two-sided influencer-marketing marketplace (Fiverr-for-creators).
 > Single Next.js 15 application, strict TypeScript, PostgreSQL + Prisma, adapter-based
@@ -12,7 +12,7 @@ assumption and trade-off; `README.md` is the operator's guide.
 ## 1. Architectural overview
 
 A **modular monolith** on the Next.js App Router. One deployable, clean internal layering.
-(Rationale in `DECISIONS.md` D-001 — a monorepo adds ceremony without payoff for a single
+(Rationale in `DECISIONS.md` D-001 - a monorepo adds ceremony without payoff for a single
 cohesive product and makes "keep everything green" harder.)
 
 ```
@@ -38,17 +38,17 @@ cohesive product and makes "keep everything green" harder.)
 ```
 
 ### Layering rules
-- **`src/lib/domain/`** — pure functions, no I/O, no framework imports. The money math,
+- **`src/lib/domain/`** - pure functions, no I/O, no framework imports. The money math,
   escrow state machine, points ledger, commission, verification tiers, referral rules,
   contact masking, boost ranking, and vector/AI ranking live here. 100% unit-tested.
-- **`src/lib/adapters/`** — every external dependency sits behind a TypeScript interface
+- **`src/lib/adapters/`** - every external dependency sits behind a TypeScript interface
   with a **mock/dev implementation** and a **real implementation**, chosen by env var.
   Nothing else in the app imports a third-party SDK directly.
-- **`src/lib/services/`** — orchestration. Compose domain + db + adapters, own DB
+- **`src/lib/services/`** - orchestration. Compose domain + db + adapters, own DB
   transactions, enforce invariants. Route handlers and server actions are thin shells.
-- **`src/server/`** — HTTP plumbing: typed JSON responses, error envelope, auth wrappers,
+- **`src/server/`** - HTTP plumbing: typed JSON responses, error envelope, auth wrappers,
   rate limiting, request validation.
-- **`src/app/`** — pages + route handlers + server actions only.
+- **`src/app/`** - pages + route handlers + server actions only.
 
 ---
 
@@ -80,49 +80,49 @@ Versions pinned in `package.json`. Rationale for each non-obvious pick in `DECIS
 
 ## 3. Data model (Prisma → PostgreSQL)
 
-Money is stored as **integer minor units** (`Int` cents) plus a currency code — never floats.
+Money is stored as **integer minor units** (`Int` cents) plus a currency code - never floats.
 Points are integers. Enums are Postgres enums. Arrays use Postgres `text[]`.
 
 **Core entities**
-- `User` — id, email, passwordHash?, googleId?, name, avatarUrl?, role(`BUYER|SELLER|ADMIN`),
+- `User` - id, email, passwordHash?, googleId?, name, avatarUrl?, role(`BUYER|SELLER|ADMIN`),
   isActive, pointsBalance, createdAt.
-- `SellerProfile` — userId(1:1), professionalTitle, bio, location, skills[], categories[],
+- `SellerProfile` - userId(1:1), professionalTitle, bio, location, skills[], categories[],
   rating, ratingCount, totalEarningsCents, applicationStatus(`PENDING|APPROVED|REJECTED`),
   kycIdDocUrl?, kycAddressProofUrl?, kycStatus.
-- `SocialAccount` — sellerId, platform(`YOUTUBE|FACEBOOK|TIKTOK|INSTAGRAM`), handle, profileUrl,
+- `SocialAccount` - sellerId, platform(`YOUTUBE|FACEBOOK|TIKTOK|INSTAGRAM`), handle, profileUrl,
   claimedFollowers, verificationTier(`API_VERIFIED|LIVE_VERIFIED|SELF_REPORTED`),
   verifiedFollowers?, verifiedViews?, engagementRatePct?, publicCountCheck(json),
   proofScreenshotUrls[], oauthRef?, meetingId?, verifiedAt?.
-- `Gig` — sellerId, title, slug, category, subcategory?, platform, tags[], description,
+- `Gig` - sellerId, title, slug, category, subcategory?, platform, tags[], description,
   requirements, status(`DRAFT|PENDING|ACTIVE|PAUSED|DENIED`), images[], videoUrl?,
   views, clicks, orderCount, rating, reviewCount, createdAt. Has 3 `GigPackage` rows.
-- `GigPackage` — gigId, tier(`BASIC|STANDARD|PREMIUM`), title, description, priceCents,
+- `GigPackage` - gigId, tier(`BASIC|STANDARD|PREMIUM`), title, description, priceCents,
   deliveryDays, revisions, features[].
-- `Order` — orderNumber, gigId, packageTier, buyerId, sellerId, requirements?,
+- `Order` - orderNumber, gigId, packageTier, buyerId, sellerId, requirements?,
   status(`PENDING_REQUIREMENTS|IN_PROGRESS|DELIVERED|REVISION_REQUESTED|COMPLETED|CANCELLED|DISPUTED`),
   paymentStatus(`UNPAID|ESCROW_HELD|RELEASED|REFUNDED`), amountCents, commissionCents,
   sellerEarningsCents, currency, deliveryNote?, deliveryFiles[], revisionCount, dueAt?, timestamps.
-- `RevisionRequest` — orderId, message, createdAt.
-- `Payment` — orderId(1:1), provider, providerRef?, checkoutUrl?, amountCents, currency,
+- `RevisionRequest` - orderId, message, createdAt.
+- `Payment` - orderId(1:1), provider, providerRef?, checkoutUrl?, amountCents, currency,
   state(`CREATED|PENDING|HELD|RELEASED|REFUNDED|FAILED`), payoutRef?, rawEvents(json[]),
   idempotencyKeys[].
-- `LedgerEntry` — userId?, orderId?, kind(`ESCROW_HOLD|ESCROW_RELEASE|COMMISSION|REFUND|PAYOUT`),
+- `LedgerEntry` - userId?, orderId?, kind(`ESCROW_HOLD|ESCROW_RELEASE|COMMISSION|REFUND|PAYOUT`),
   amountCents, currency, memo, createdAt. (Money ledger, append-only.)
-- `Conversation` — participantAId, participantBId, orderId?, lastMessageAt.
-- `Message` — conversationId, senderId, body(masked), rawHadContact(bool), attachments[], readAt.
-- `Meeting` — buyerId, sellerId, scheduledAt, durationMins, roomId?, joinUrl?,
+- `Conversation` - participantAId, participantBId, orderId?, lastMessageAt.
+- `Message` - conversationId, senderId, body(masked), rawHadContact(bool), attachments[], readAt.
+- `Meeting` - buyerId, sellerId, scheduledAt, durationMins, roomId?, joinUrl?,
   purpose(`VERIFICATION|BRIEFING|GENERAL`), status(`SCHEDULED|LIVE|COMPLETED|CANCELLED`),
   socialAccountId?(for verification upgrades).
-- `AvailabilitySlot` — sellerId, weekday, startMin, endMin (for scheduling).
-- `Review` — orderId(1:1), authorId, targetId, gigId, rating, comment, createdAt.
-- `PointsLedger` — userId, delta, balanceAfter, reason(`PURCHASE|REFERRAL_REWARD|AI_USAGE|BOOST_SPEND|ADMIN_ADJUST|SIGNUP_BONUS`), refId?, memo, createdAt.
-- `Referral` — referrerId, referredUserId?, code, status(`PENDING|QUALIFIED|REWARDED`),
+- `AvailabilitySlot` - sellerId, weekday, startMin, endMin (for scheduling).
+- `Review` - orderId(1:1), authorId, targetId, gigId, rating, comment, createdAt.
+- `PointsLedger` - userId, delta, balanceAfter, reason(`PURCHASE|REFERRAL_REWARD|AI_USAGE|BOOST_SPEND|ADMIN_ADJUST|SIGNUP_BONUS`), refId?, memo, createdAt.
+- `Referral` - referrerId, referredUserId?, code, status(`PENDING|QUALIFIED|REWARDED`),
   rewardPoints, rewardGrantedAt?.
-- `Boost` — gigId, slot, startsAt, endsAt, pointsSpent, status(`SCHEDULED|ACTIVE|EXPIRED|CANCELLED`).
-- `GigEmbedding` — gigId(1:1), vector(Float[] dev / pgvector prod), model, updatedAt.
-- `AiUsage` — userId, feature, tokensUsed, pointsCharged, createdAt.
-- `AiQuota` — userId, periodYYYYMM, freeUsed (per-feature counts json).
-- `Notification` — userId, kind, title, body, href?, readAt, createdAt.
+- `Boost` - gigId, slot, startsAt, endsAt, pointsSpent, status(`SCHEDULED|ACTIVE|EXPIRED|CANCELLED`).
+- `GigEmbedding` - gigId(1:1), vector(Float[] dev / pgvector prod), model, updatedAt.
+- `AiUsage` - userId, feature, tokensUsed, pointsCharged, createdAt.
+- `AiQuota` - userId, periodYYYYMM, freeUsed (per-feature counts json).
+- `Notification` - userId, kind, title, body, href?, readAt, createdAt.
 
 Indexes on every FK, `Gig(status, category, platform)`, `Order(buyerId|sellerId, status)`,
 `Message(conversationId, createdAt)`, unique on `User.email`, `Gig.slug`, `Order.orderNumber`,
@@ -294,14 +294,14 @@ app runnable without it (Docker/pgvector not always present locally):
 
 ## 8. Phase task breakdown
 
-### Phase 0 — Foundation
+### Phase 0 - Foundation
 - [ ] Scaffold Next.js 15 + TS strict + Tailwind + ESLint/Prettier + Vitest/Playwright
 - [ ] env loader (`lib/env.ts`) + `.env.example`
 - [ ] Prisma schema (all models) + local dev DB + initial migration
 - [ ] UI primitives (button, card, input, textarea, select, badge, dialog, toast, tabs, avatar, skeleton, etc.) + design tokens
 - [ ] App shell: marketing header/footer, app sidebar, theme
 
-### Phase 1 — Core loop
+### Phase 1 - Core loop
 - [ ] Domain: money/commission, escrow state machine, points ledger, verification tiers, contact masking (+ tests)
 - [ ] Auth: register/login/refresh/logout/reset, Google OAuth adapter, RBAC guards
 - [ ] Seller onboarding multi-step + KYC uploads (upload adapter)
@@ -315,14 +315,14 @@ app runnable without it (Docker/pgvector not always present locally):
 - [ ] Buyer & seller dashboards
 - [ ] Integration tests (auth, order lifecycle) + E2E happy path
 
-### Phase 2 — Growth, collaboration, AI matching
+### Phase 2 - Growth, collaboration, AI matching
 - [ ] Referrals: codes/links, reward-after-first-transaction, dashboard (+ tests)
 - [ ] Points: purchase (payment adapter), ledger, balance/history, admin adjust
 - [ ] Video meetings + scheduling (adapter); verification screen-share → LIVE_VERIFIED
 - [ ] AI matching: embeddings → pgvector/memory search → LLM re-rank + explain; free for users
 - [ ] Tests for referral rewards, points, vector ranking
 
-### Phase 3 — Monetization extras
+### Phase 3 - Monetization extras
 - [ ] Gig boosts: spend points → promoted slots w/ relevance floor; scheduling/expiry (+ tests)
 - [ ] AI power features (points-gated) + free monthly quota tracking in AiUsage
 - [ ] Admin analytics dashboard (Recharts): GMV, revenue, growth, verification mix, points econ, boost revenue

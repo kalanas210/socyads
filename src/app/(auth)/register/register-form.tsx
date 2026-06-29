@@ -37,7 +37,7 @@ export function RegisterForm() {
   const onSubmit = handleSubmit(async (data) => {
     try {
       await postJson('/api/auth/register', { ...data, role });
-      toast.success('Account created — welcome to CreatorHub!');
+      toast.success('Account created. Welcome to CreatorHub!');
       router.push(role === 'SELLER' ? '/sell/apply' : '/dashboard');
       router.refresh();
     } catch (err) {
@@ -47,46 +47,60 @@ export function RegisterForm() {
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold">Create your account</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Join free and get welcome points to start.
+      <span className="inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.2em] text-primary">
+        <span className="h-px w-6 bg-primary/60" aria-hidden />
+        Join free
+      </span>
+      <h1 className="mt-4 text-balance font-display text-3xl font-medium leading-[1.08] tracking-tight">
+        Create your <span className="italic text-primary">account</span>.
+      </h1>
+      <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground">
+        Sign up in under a minute and get welcome points to start.
       </p>
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        {(
-          [
-            { value: 'BUYER', icon: ShoppingBag, title: "I'm a brand", desc: 'Hire creators' },
-            { value: 'SELLER', icon: Megaphone, title: "I'm a creator", desc: 'Sell my reach' },
-          ] as const
-        ).map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => setRole(opt.value)}
-            className={cn(
-              'rounded-xl border p-3 text-left transition',
-              role === opt.value
-                ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                : 'hover:border-primary/40',
-            )}
-          >
-            <opt.icon className={cn('mb-1.5 size-5', role === opt.value ? 'text-primary' : 'text-muted-foreground')} />
-            <p className="text-sm font-semibold">{opt.title}</p>
-            <p className="text-xs text-muted-foreground">{opt.desc}</p>
-          </button>
-        ))}
-      </div>
+      <fieldset className="mt-7">
+        <legend className="mb-3 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          I am joining as
+        </legend>
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border">
+          {(
+            [
+              { value: 'BUYER', icon: ShoppingBag, title: "I'm a brand", desc: 'Hire creators' },
+              { value: 'SELLER', icon: Megaphone, title: "I'm a creator", desc: 'Sell my reach' },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={role === opt.value}
+              onClick={() => setRole(opt.value)}
+              className={cn(
+                'p-4 text-left transition-colors',
+                role === opt.value
+                  ? 'bg-primary/10 text-foreground'
+                  : 'bg-background text-muted-foreground hover:bg-secondary/60',
+              )}
+            >
+              <opt.icon
+                className={cn('mb-2 size-5', role === opt.value ? 'text-primary' : 'text-muted-foreground')}
+              />
+              <p className="font-display text-base font-medium tracking-tight text-foreground">{opt.title}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{opt.desc}</p>
+            </button>
+          ))}
+        </div>
+      </fieldset>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <GoogleButton role={role} next={role === 'SELLER' ? '/sell/apply' : '/dashboard'} label="Sign up with Google" />
       </div>
-      <div className="my-5 flex items-center gap-3">
-        <Separator className="flex-1" />
-        <span className="text-xs text-muted-foreground">or</span>
-        <Separator className="flex-1" />
+      <div className="my-6 flex items-center gap-4">
+        <Separator className="flex-1 bg-border/70" />
+        <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">or</span>
+        <Separator className="flex-1 bg-border/70" />
       </div>
 
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form onSubmit={onSubmit} className="space-y-5" noValidate>
         <Field label="Full name" htmlFor="name" error={errors.name?.message}>
           <Input id="name" autoComplete="name" placeholder="Jane Doe" {...register('name')} />
         </Field>
@@ -99,13 +113,13 @@ export function RegisterForm() {
         <Field label="Referral code (optional)" htmlFor="referralCode" error={errors.referralCode?.message}>
           <Input id="referralCode" placeholder="e.g. K7M2QPA5" {...register('referralCode')} />
         </Field>
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
+        <Button type="submit" variant="brand" size="lg" className="w-full" disabled={isSubmitting}>
           {isSubmitting && <Spinner />}
           Create account
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-8 border-t border-border/70 pt-6 text-sm text-muted-foreground">
         Already have an account?{' '}
         <Link href="/login" className="font-medium text-primary hover:underline">
           Log in

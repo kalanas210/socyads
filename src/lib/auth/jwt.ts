@@ -1,5 +1,5 @@
 /**
- * JWT access + refresh tokens via `jose` (edge-safe — used by middleware).
+ * JWT access + refresh tokens via `jose` (edge-safe - used by middleware).
  * Both tokens carry the same identity claims; they differ only in secret + TTL.
  * `tv` (tokenVersion) lets us revoke all sessions by bumping User.tokenVersion.
  */

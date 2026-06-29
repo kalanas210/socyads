@@ -4,6 +4,7 @@
  */
 import { Prisma, VerificationTier, type Platform } from '@prisma/client';
 import { tierRank } from '@/lib/domain/verification';
+import { strArray } from '@/lib/json';
 
 export const gigCardSelect = {
   id: true,
@@ -67,7 +68,7 @@ export function toGigCardData(gig: GigCardRow, opts?: { promoted?: boolean }): G
     title: gig.title,
     category: gig.category,
     platform: gig.platform,
-    image: gig.images[0] ?? null,
+    image: strArray(gig.images)[0] ?? null,
     rating: gig.rating,
     reviewCount: gig.reviewCount,
     orderCount: gig.orderCount,

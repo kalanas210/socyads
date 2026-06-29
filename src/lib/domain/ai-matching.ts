@@ -1,8 +1,8 @@
 /**
  * Deterministic parts of the AI gig-matching pipeline (pure). The pipeline is:
- *   1. embed the buyer's query              (AiProvider — adapter)
- *   2. vector top-K over gig embeddings      (VectorStore — pgvector/memory)
- *   3. parse intent + re-rank + explain      (AiProvider — adapter)
+ *   1. embed the buyer's query              (AiProvider - adapter)
+ *   2. vector top-K over gig embeddings      (VectorStore - pgvector/memory)
+ *   3. parse intent + re-rank + explain      (AiProvider - adapter)
  * This module holds step-3's deterministic intent filtering so it's testable
  * without an LLM. We never dump all gigs into a prompt.
  */

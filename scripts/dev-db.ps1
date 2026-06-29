@@ -1,75 +1,49 @@
 <#
-  Local dev PostgreSQL cluster manager (no Docker required).
+  Local dev MySQL manager (Docker).
 
-  Provisions a dedicated, throwaway Postgres cluster under .localdb/ using the
-  PostgreSQL binaries already installed on this machine, with trust auth on a
-  non-default port so it never collides with an existing cluster and needs no
-  superuser password. See DECISIONS D-023.
+  Wraps `docker compose` for the `db` service in docker-compose.yml (MySQL 8) so
+  the familiar pnpm commands keep working. The previous PostgreSQL cluster
+  manager is retired now that the canonical dev DB is Docker MySQL.
 
   Usage:  pnpm dev:db:up   |   pnpm dev:db:down   |   pnpm dev:db:status
 #>
 param([Parameter(Position = 0)][string]$Cmd = 'up')
 
 $ErrorActionPreference = 'Stop'
-
-# Discover an installed PostgreSQL bin directory (prefer newest).
-$candidates = @(
-  'C:\Program Files\PostgreSQL\18\bin',
-  'C:\Program Files\PostgreSQL\17\bin',
-  'C:\Program Files\PostgreSQL\16\bin'
-)
-$pgBin = $candidates | Where-Object { Test-Path (Join-Path $_ 'initdb.exe') } | Select-Object -First 1
-if (-not $pgBin) {
-  $pgctl = (Get-Command pg_ctl -ErrorAction SilentlyContinue)
-  if ($pgctl) { $pgBin = Split-Path $pgctl.Source }
-}
-if (-not $pgBin) { throw 'No PostgreSQL installation found. Install PostgreSQL or use docker compose.' }
-
 $root = Split-Path -Parent $PSScriptRoot
-$dataDir = Join-Path $root '.localdb\pgdata'
-$logFile = Join-Path $root '.localdb\pg.log'
-$port = 5544
-$user = 'creatorhub'
-$dbname = 'creatorhub'
+$compose = Join-Path $root 'docker-compose.yml'
 
-function Invoke-Pg([string]$exe, [string[]]$pgArgs) {
-  & (Join-Path $pgBin $exe) @pgArgs
+function Require-Docker {
+  if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+    throw 'Docker not found. Install Docker Desktop, or point DATABASE_URL at your own MySQL server.'
+  }
 }
 
 function Up {
-  if (-not (Test-Path $dataDir)) {
-    Write-Host "Initializing cluster at $dataDir ..."
-    New-Item -ItemType Directory -Force -Path (Split-Path $dataDir) | Out-Null
-    Invoke-Pg 'initdb.exe' @('-D', $dataDir, '-U', $user, '--auth=trust', '--auth-host=trust', '--auth-local=trust', '-E', 'UTF8') | Out-Null
+  Require-Docker
+  Write-Host 'Starting MySQL (docker compose up -d db) ...'
+  docker compose -f $compose up -d db
+  Write-Host 'Waiting for MySQL to become healthy ...'
+  for ($i = 0; $i -lt 60; $i++) {
+    $status = (docker inspect -f '{{.State.Health.Status}}' creatorhub-db 2>$null)
+    if ($status -eq 'healthy') {
+      Write-Host 'Dev DB ready: mysql://creatorhub:creatorhub@127.0.0.1:3307/creatorhub'
+      return
+    }
+    Start-Sleep -Seconds 2
   }
-
-  Invoke-Pg 'pg_ctl.exe' @('-D', $dataDir, 'status') *> $null
-  if ($LASTEXITCODE -ne 0) {
-    Write-Host "Starting Postgres on port $port ..."
-    Invoke-Pg 'pg_ctl.exe' @('-D', $dataDir, '-o', "-p $port -c listen_addresses=127.0.0.1", '-l', $logFile, '-w', 'start')
-  }
-  else {
-    Write-Host 'Postgres already running.'
-  }
-
-  $exists = Invoke-Pg 'psql.exe' @('-U', $user, '-h', '127.0.0.1', '-p', "$port", '-d', 'postgres', '-tAc', "SELECT 1 FROM pg_database WHERE datname='$dbname'")
-  if ("$exists".Trim() -ne '1') {
-    Write-Host "Creating database '$dbname' ..."
-    Invoke-Pg 'createdb.exe' @('-U', $user, '-h', '127.0.0.1', '-p', "$port", $dbname)
-  }
-  Write-Host "Dev DB ready: postgresql://${user}:${user}@127.0.0.1:$port/$dbname"
+  Write-Host 'MySQL has not reported healthy yet. Check: docker compose logs db'
 }
 
 function Down {
-  if (Test-Path $dataDir) {
-    Invoke-Pg 'pg_ctl.exe' @('-D', $dataDir, '-m', 'fast', 'stop')
-    Write-Host 'Dev DB stopped.'
-  }
+  Require-Docker
+  docker compose -f $compose stop db
+  Write-Host 'Dev DB stopped.'
 }
 
 function Status {
-  if (Test-Path $dataDir) { Invoke-Pg 'pg_ctl.exe' @('-D', $dataDir, 'status') }
-  else { Write-Host 'No cluster provisioned yet.' }
+  Require-Docker
+  docker compose -f $compose ps db
 }
 
 switch ($Cmd.ToLower()) {

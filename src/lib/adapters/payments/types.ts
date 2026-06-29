@@ -8,7 +8,7 @@
 
 export interface CreateCheckoutInput {
   orderId: string;
-  /** What this payment is for — funds an order's escrow, or buys points. */
+  /** What this payment is for - funds an order's escrow, or buys points. */
   purpose: 'order' | 'points';
   amountCents: number;
   currency: string;

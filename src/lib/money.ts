@@ -2,7 +2,7 @@
  * Money math. All amounts are integer minor units (cents). Never floats.
  * Commission uses integer basis points (bps): 1500 bps = 15.00%.
  *
- * Pure module — safe to unit test in isolation.
+ * Pure module - safe to unit test in isolation.
  */
 
 export type Currency = string; // ISO 4217, e.g. 'USD', 'LKR'

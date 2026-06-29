@@ -24,7 +24,7 @@ export function SearchBar({ className, placeholder = 'Search creators & gigs…'
         onChange={(e) => setQ(e.target.value)}
         placeholder={placeholder}
         aria-label="Search"
-        className="h-10 w-full rounded-full border border-input bg-background pl-9 pr-4 text-sm shadow-soft outline-none transition focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-10 w-full rounded-md border border-border bg-secondary/40 pl-9 pr-4 text-sm outline-none transition placeholder:text-muted-foreground hover:border-foreground/20 focus-visible:border-primary/50 focus-visible:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring"
       />
     </form>
   );
