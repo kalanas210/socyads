@@ -81,7 +81,7 @@ export function LoginForm() {
       </form>
 
       <p className="mt-8 border-t border-border/70 pt-6 text-sm text-muted-foreground">
-        New to CreatorHub?{' '}
+        New to socyads?{' '}
         <Link href="/register" className="font-medium text-primary hover:underline">
           Create an account
         </Link>

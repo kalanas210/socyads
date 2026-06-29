@@ -37,7 +37,7 @@ export function RegisterForm() {
   const onSubmit = handleSubmit(async (data) => {
     try {
       await postJson('/api/auth/register', { ...data, role });
-      toast.success('Account created. Welcome to CreatorHub!');
+      toast.success('Account created. Welcome to socyads!');
       router.push(role === 'SELLER' ? '/sell/apply' : '/dashboard');
       router.refresh();
     } catch (err) {

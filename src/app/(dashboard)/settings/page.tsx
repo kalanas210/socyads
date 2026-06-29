@@ -55,7 +55,7 @@ export default async function SettingsPage() {
       <Card className="flex items-center justify-between p-6">
         <div>
           <p className="font-medium">Sign out</p>
-          <p className="text-sm text-muted-foreground">Log out of CreatorHub on this device.</p>
+          <p className="text-sm text-muted-foreground">Log out of socyads on this device.</p>
         </div>
         <LogoutButton />
       </Card>

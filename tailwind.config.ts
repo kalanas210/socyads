@@ -18,6 +18,7 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         display: ['var(--font-display)', 'var(--font-sans)', 'sans-serif'],
+        editorial: ['var(--font-editorial)', 'var(--font-display)', 'Georgia', 'serif'],
       },
       colors: {
         border: 'hsl(var(--border))',
@@ -98,6 +99,14 @@ const config: Config = {
           from: { transform: 'translateX(0)' },
           to: { transform: 'translateX(-50%)' },
         },
+        'marquee-y': {
+          from: { transform: 'translateY(0)' },
+          to: { transform: 'translateY(-50%)' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-9px)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -105,6 +114,8 @@ const config: Config = {
         'fade-in': 'fade-in 0.3s ease-out',
         'slide-up': 'slide-up 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
         marquee: 'marquee 40s linear infinite',
+        'marquee-y': 'marquee-y 32s linear infinite',
+        float: 'float 6s ease-in-out infinite',
       },
     },
   },

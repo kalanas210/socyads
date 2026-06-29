@@ -55,7 +55,7 @@ export function MockGoogleConsent() {
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {scope === 'youtube'
-          ? 'Grant read-only access so CreatorHub can verify your real subscriber numbers.'
+          ? 'Grant read-only access so socyads can verify your real subscriber numbers.'
           : 'This is a local mock - no real Google account is used.'}
       </p>
 

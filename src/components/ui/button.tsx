@@ -8,9 +8,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // amber accent action
+        // accent action (coral on the light editorial surface, amber on dark)
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        // high-contrast bone button for marketing hero CTAs (amber stays the accent)
+        // high-contrast ink button for marketing hero CTAs
         brand: 'bg-foreground text-background hover:bg-foreground/90',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/70',
         outline: 'border border-border bg-transparent hover:border-foreground/30 hover:bg-secondary/60',

@@ -50,7 +50,7 @@ export default async function CreatorPage({ params }: { params: Promise<{ id: st
       l: `${profile.ratingCount} reviews`,
     },
     { v: String(profile.completedOrders), l: 'Orders done' },
-    { v: String(creator.createdAt.getFullYear()), l: 'On CreatorHub' },
+    { v: String(creator.createdAt.getFullYear()), l: 'On socyads' },
   ];
 
   return (

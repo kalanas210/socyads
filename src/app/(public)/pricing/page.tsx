@@ -172,7 +172,7 @@ export default function PricingPage() {
               A closed-loop currency for the extras
             </h2>
             <p className="mt-4 max-w-md text-pretty leading-relaxed text-muted-foreground">
-              Points are a spend-only currency on CreatorHub, priced at {pointsPerUsd} points per $1.
+              Points are a spend-only currency on socyads, priced at {pointsPerUsd} points per $1.
               They are never cashable and never expire into money. You top up only when you want to
               unlock something optional.
             </p>

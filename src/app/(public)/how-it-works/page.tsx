@@ -36,7 +36,7 @@ const BUYER_STEPS = [
     n: '03',
     icon: MessagesSquare,
     title: 'Collaborate in one place',
-    desc: 'Brief, chat, schedule calls, and receive every deliverable on CreatorHub, with contact masking that keeps deals protected.',
+    desc: 'Brief, chat, schedule calls, and receive every deliverable on socyads, with contact masking that keeps deals protected.',
   },
   {
     n: '04',
@@ -95,7 +95,7 @@ const FAQ = [
   },
   {
     q: 'What is the platform fee?',
-    a: 'CreatorHub takes a transparent commission on completed orders, 15% from the seller. Buyers pay only the listed gig price. See the Pricing page for the full breakdown.',
+    a: 'socyads takes a transparent commission on completed orders, 15% from the seller. Buyers pay only the listed gig price. See the Pricing page for the full breakdown.',
   },
   {
     q: 'Why are verified audience numbers a big deal?',
@@ -103,7 +103,7 @@ const FAQ = [
   },
   {
     q: 'Can I keep everything off-platform?',
-    a: 'Messaging auto-hides contact details to keep deals, and escrow protection, on CreatorHub. It is safer for both sides.',
+    a: 'Messaging auto-hides contact details to keep deals, and escrow protection, on socyads. It is safer for both sides.',
   },
   {
     q: 'What are points for?',
@@ -118,13 +118,13 @@ export default function HowItWorksPage() {
       <section className="gradient-mesh relative overflow-hidden border-b border-border/70">
         <div className="container-tight grid items-end gap-10 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
           <div>
-            <Eyebrow>How CreatorHub works</Eyebrow>
+            <Eyebrow>How socyads works</Eyebrow>
             <h1 className="mt-6 text-balance font-display text-[2.6rem] font-medium leading-[1.02] tracking-tight sm:text-6xl lg:text-[4rem]">
               Trust, built into{' '}
               <span className="italic text-primary">every step</span>.
             </h1>
             <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
-              From the first brief to the final deliverable, CreatorHub protects both brands and
+              From the first brief to the final deliverable, socyads protects both brands and
               creators, with verified audiences and escrow at the core of every campaign.
             </p>
           </div>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-/** Small amber, uppercase, letter-spaced kicker with a leading hairline. */
+/** Small coral, uppercase, letter-spaced kicker with a leading hairline. */
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
@@ -16,7 +16,7 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
   );
 }
 
-/** Editorial section header: kicker + Fraunces display title + optional lead. */
+/** Editorial section header: kicker + expressive serif display title + optional lead. */
 export function SectionHeading({
   eyebrow,
   title,
@@ -33,7 +33,7 @@ export function SectionHeading({
   return (
     <div className={cn(align === 'center' && 'mx-auto max-w-2xl text-center', className)}>
       {eyebrow ? <Eyebrow className={cn(align === 'center' && 'justify-center')}>{eyebrow}</Eyebrow> : null}
-      <h2 className="mt-4 text-balance font-display text-3xl font-medium leading-[1.08] tracking-tight sm:text-4xl">
+      <h2 className="mt-4 text-balance font-editorial text-4xl font-normal leading-[1.05] tracking-tight sm:text-5xl">
         {title}
       </h2>
       {lead ? (

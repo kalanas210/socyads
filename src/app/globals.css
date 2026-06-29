@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * CreatorHub design system: dark editorial.
+ * socyads design system: dark editorial.
  * Warm near-black canvas, warm off-white type, a single confident amber accent.
  * No AI-purple gradients, no glassmorphism, no floating blobs. Restraint first.
  */
@@ -48,6 +48,76 @@
     --ring: 41 78% 56%;
 
     --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  /*
+   * socyads editorial theme (light): warm paper canvas, warm ink type,
+   * a single confident vermilion accent. Scoped to the public/marketing
+   * surface via `.theme-editorial` so the dark app chrome stays untouched.
+   * Every primitive reads the same CSS vars, so the whole component library
+   * retones for free inside this wrapper.
+   */
+  .theme-editorial {
+    --background: 40 36% 95%; /* warm paper */
+    --foreground: 24 14% 11%; /* warm ink */
+
+    --card: 42 46% 98%;
+    --card-foreground: 24 14% 11%;
+
+    --popover: 42 46% 98%;
+    --popover-foreground: 24 14% 11%;
+
+    /* Burnt-coral / vermilion. Tuned to L43% so coral TEXT clears WCAG AA
+       (>= 4.5:1) on the warm paper and near-white text clears AA on coral
+       fills, while still reading as a confident editorial accent. */
+    --primary: 12 78% 43%;
+    --primary-foreground: 42 52% 98%;
+
+    --secondary: 38 26% 90%;
+    --secondary-foreground: 24 14% 16%;
+
+    --muted: 38 22% 90%;
+    --muted-foreground: 26 9% 36%;
+
+    --accent: 36 42% 90%; /* warm sand surface */
+    --accent-foreground: 12 64% 36%;
+
+    --destructive: 4 72% 48%;
+    --destructive-foreground: 42 52% 98%;
+
+    --success: 152 46% 34%;
+    --success-foreground: 150 45% 97%;
+
+    --warning: 30 84% 40%;
+    --warning-foreground: 36 55% 97%;
+
+    --brand: 12 78% 43%;
+    --brand-foreground: 42 52% 98%;
+
+    --border: 32 18% 84%;
+    --input: 32 18% 80%;
+    --ring: 12 78% 43%;
+
+    /* The marketing surface runs entirely on Plus Jakarta Sans, a modern
+       geometric grotesque (display + body). The dark app keeps Inter Tight +
+       Fraunces via the unscoped :root vars. */
+    --font-sans: var(--font-jakarta);
+    --font-display: var(--font-jakarta);
+    --font-editorial: var(--font-jakarta);
+
+    color-scheme: light;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+
+  /* Wider, display-spanning layout on the marketing surface only. */
+  .theme-editorial .container-tight {
+    max-width: 90rem; /* 1440px */
+  }
+  .theme-editorial .container-wide {
+    max-width: 100rem; /* 1600px */
   }
 }
 
@@ -117,9 +187,63 @@
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--border)) transparent;
   }
+
+  /* Warm editorial wash for hero/section backdrops on paper. Soft, off-center. */
+  .editorial-mesh {
+    background-image:
+      radial-gradient(46% 52% at 16% 4%, hsl(var(--primary) / 0.1), transparent 60%),
+      radial-gradient(42% 48% at 90% 14%, hsl(28 84% 60% / 0.12), transparent 62%),
+      radial-gradient(64% 60% at 50% 116%, hsl(14 72% 54% / 0.08), transparent 66%);
+  }
+  /* Fine fixed paper grain. Pair with low opacity on an absolute overlay layer. */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+  }
+  /* Big-type outline used for the oversized footer/hero wordmark. */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.25px hsl(var(--foreground) / 0.16);
+  }
+  /* Soft horizontal edge fade for marquees and rails. */
+  .mask-edges-x {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  }
+  .mask-fade-b {
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  }
+  .mask-fade-y {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 11%, #000 89%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 11%, #000 89%, transparent);
+  }
+  .animate-marquee {
+    animation: marquee 40s linear infinite;
+  }
+  .pause-on-hover:hover .animate-marquee {
+    animation-play-state: paused;
+  }
 }
 
 /* sonner toast theming */
 [data-sonner-toaster] {
   font-family: var(--font-sans);
+}
+
+/*
+ * Reduced motion: the framer-motion components already gate on
+ * useReducedMotion; this disables the remaining pure-CSS loops (marquee,
+ * floating hero chips, the live-pulse ping) for users who ask for less motion.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-y,
+  .animate-float,
+  .animate-ping {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
 }

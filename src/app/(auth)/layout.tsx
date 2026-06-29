@@ -28,7 +28,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </ul>
         </div>
         <p className="relative text-xs text-background/60">
-          © {new Date().getFullYear()} CreatorHub
+          © {new Date().getFullYear()} socyads
         </p>
       </div>
 
